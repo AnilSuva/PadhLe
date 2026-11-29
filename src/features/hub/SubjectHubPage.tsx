@@ -76,10 +76,13 @@ export const SubjectHubPage: React.FC = () => {
               <GraduationCap className="h-4 w-4 text-blue-600" />
             </div>
             <div className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
-              {availableSubjects.length}{' '}
-              <span className="text-xs font-medium text-slate-400">
-                / {SUBJECT_REGISTRY.length} registered
-              </span>
+              {availableSubjects.length}
+              {SUBJECT_REGISTRY.length > availableSubjects.length && (
+                <span className="text-xs font-medium text-slate-400">
+                  {' '}
+                  / {SUBJECT_REGISTRY.length} registered
+                </span>
+              )}
             </div>
           </div>
 
@@ -128,26 +131,28 @@ export const SubjectHubPage: React.FC = () => {
             />
           </div>
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
-            {(['all', 'available', 'coming-soon'] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setStatusFilter(status)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  statusFilter === status
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
-                }`}
-              >
-                {status === 'all'
-                  ? `All (${SUBJECT_REGISTRY.length})`
-                  : status === 'available'
-                  ? `Available (${availableSubjects.length})`
-                  : `Upcoming (${SUBJECT_REGISTRY.length - availableSubjects.length})`}
-              </button>
-            ))}
-          </div>
+          {SUBJECT_REGISTRY.length > availableSubjects.length && (
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+              {(['all', 'available', 'coming-soon'] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setStatusFilter(status)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    statusFilter === status
+                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'
+                  }`}
+                >
+                  {status === 'all'
+                    ? `All (${SUBJECT_REGISTRY.length})`
+                    : status === 'available'
+                    ? `Available (${availableSubjects.length})`
+                    : `Upcoming (${SUBJECT_REGISTRY.length - availableSubjects.length})`}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Subject Cards Grid */}
