@@ -14,101 +14,121 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Lossless vs. Lossy Architecture & Compression Metrics Calculator',
     introduction: {
       whatItIs:
-        'Data compression is the art and science of representing digital information using fewer bits than its original unencoded representation by removing statistical, spatial, or perceptual redundancy.',
+        'Data compression is the technique of representing digital information using fewer bits than its original unencoded form by exploiting predictable patterns, repetition, and human perceptual limits.',
       purpose:
-        'It reduces storage space on disks/memory and decreases transmission bandwidth and time across communication networks without sacrificing required information fidelity.',
+        'Its main purpose is to save storage capacity on disks and memory devices and to reduce the bandwidth and time required to transmit data over communication networks.',
       whyInCompression:
-        'Raw multimedia (images, audio, video) and large text files contain massive repetition and predictable patterns. Compression algorithms exploit these patterns and provide standard metrics (Compression Ratio, BPP, Saving %) to measure efficiency.',
+        'Uncompressed text, images, audio, and video files contain massive amounts of statistical and spatial repetition. Standard performance measures such as compression ratio, bit rate, and distortion metrics allow engineers to evaluate and compare compression algorithms objectively.',
       beginnerAnalogy:
-        'Think of writing "See you tomorrow at 5 PM" as "CU tmrw @ 5" or vacuum-packing winter clothes before putting them in a suitcase: lossless compression folds them tightly so they unpack identically, whereas lossy compression trims off tiny invisible loose threads that nobody notices.',
+        'Think of writing "See you tomorrow at 5 PM" as "CU tmrw @ 5", or vacuum-packing winter clothes before putting them into a suitcase. Lossless compression folds the data tightly so it unpacks identically, while lossy compression trims away tiny details that human eyes or ears do not notice.',
     },
     definitions: [
       {
         term: 'Data Compression',
         definition:
-          'The process of encoding information using fewer bits than the original representation by eliminating redundancy (lossless) or irrelevancy (lossy).',
+          'Data compression is the process of encoding information using fewer bits than its original representation. It works by identifying and removing statistical or structural redundancy in lossless methods, or by discarding perceptually insignificant details in lossy methods, thereby reducing storage requirements and transmission time.',
         keywords: ['encoding', 'fewer bits', 'redundancy', 'irrelevancy'],
       },
       {
         term: 'Lossless Compression',
         definition:
-          'A reversible compression technique in which the reconstructed data after decompression is bit-for-bit identical to the original input data ($X = \\hat{X}$).',
-        keywords: ['reversible', 'bit-for-bit identical', 'zero information loss'],
+          'Lossless compression is a completely reversible compression technique in which the reconstructed data obtained after decompression is bit-for-bit identical to the original input ($X = \\hat{X}$). It achieves size reduction solely by eliminating statistical or structural redundancy without discarding any information, making it essential for text, executable programs, source code, and medical records.',
+        keywords: ['reversible', 'bit-for-bit identical', 'zero information loss', 'redundancy'],
       },
       {
         term: 'Lossy Compression',
         definition:
-          'An irreversible compression technique that achieves higher compression ratios by permanently discarding perceptually less significant details, so the reconstructed data is an approximation ($\\hat{X} \\approx X$).',
-        keywords: ['irreversible', 'higher compression ratio', 'approximation'],
+          'Lossy compression is an irreversible compression technique that achieves significantly higher compression ratios by permanently discarding details that are less noticeable to human perception. Because some information is lost during quantization, the decompressed output is a close approximation of the original ($\\hat{X} \\approx X$), which is well suited for photographs, audio, and video.',
+        keywords: ['irreversible', 'higher compression ratio', 'approximation', 'irrelevancy'],
       },
       {
         term: 'Compression Ratio (CR)',
         definition:
-          'The ratio of the size of the uncompressed original data to the size of the compressed data: $CR = \\text{Original Size} / \\text{Compressed Size}$. (Some texts also define its reciprocal as compression factor/rate; always state the formula clearly in GTU exams.)',
-        keywords: ['Original Size', 'Compressed Size', 'CR > 1'],
+          'Compression ratio is a quantitative metric that expresses the relative reduction in data size achieved by a compression algorithm. It is defined as the ratio of the uncompressed original data size to the compressed output size ($CR = N_{\\text{orig}} / N_{\\text{comp}}$), where values greater than $1$ indicate effective compression.',
+        keywords: ['original size', 'compressed size', 'performance metric', 'CR > 1'],
+      },
+      {
+        term: 'Redundancy and Irrelevancy',
+        definition:
+          'Redundancy refers to predictable patterns, repeated symbols, or non-uniform symbol frequencies that can be removed and restored exactly without loss. Irrelevancy refers to fine signal components that lie below the threshold of human visual or auditory perception and can therefore be discarded permanently in lossy coding.',
+        keywords: ['statistical patterns', 'human perception', 'lossless', 'lossy'],
       },
     ],
     theory: [
       {
-        heading: 'Need for Data Compression in Storage and Communication',
+        heading: 'Introduction and Need for Data Compression',
+        paragraphs: [
+          'Modern digital systems generate enormous volumes of text, high-resolution imagery, digital audio, and streaming video every second. Storing and transmitting these files in raw uncompressed form quickly exhausts hard drives, network links, and battery power. For example, a single uncompressed high-definition video stream requires well over a gigabit per second, far exceeding typical broadband connections.',
+          'Data compression bridges this gap between raw multimedia size and practical hardware limits. By compacting information before storage or transmission and reconstructing it at the destination, compression makes web browsing, cloud backups, mobile video calls, and digital broadcasting economically and technically feasible.',
+        ],
         bullets: [
-          '**Bandwidth Efficiency:** Raw high-definition video or uncompressed audio exceeds typical network capacities; compression enables real-time streaming, VoIP, and mobile communications.',
-          '**Reduced Transmission Latency:** Sending fewer bits over a fixed-rate channel directly cuts download/upload time and reduces network congestion and packet drops.',
-          '**Storage Cost Reduction:** Compressing databases, archives, medical scans, and backups allows significantly more data to fit on physical media and cloud storage.',
-          '**Lower Power & Cost:** Transmitting fewer bits on wireless/IoT devices reduces radio-on time and battery consumption.',
+          'Bandwidth Efficiency: Compressing audio, video, and web pages enables real-time streaming, VoIP, and smooth internet delivery over bandwidth-limited wireless and wired links.',
+          'Reduced Transmission Latency: Fewer transmitted bits directly shorten upload and download times across fixed-rate communication channels and reduce network congestion.',
+          'Storage Cost Reduction: Databases, server logs, satellite archives, and backup systems require far less disk space and lower cloud storage expenses.',
+          'Lower Power Consumption: On battery-operated IoT and mobile devices, sending shorter bitstreams keeps wireless radios active for less time and extends battery life.',
         ],
       },
       {
-        heading: 'Measurements Used to Evaluate Compression Algorithms',
-        bullets: [
-          '**Compression Ratio ($CR$):** $\\frac{\\text{Uncompressed Size}}{\\text{Compressed Size}}$ (dimensionless; e.g., $4:1$ means 4 bytes become 1 byte).',
-          '**Space Saving (Percentage Reduction):** $\\left(1 - \\frac{\\text{Compressed Size}}{\\text{Original Size}}\\right) \\times 100\\%$.',
-          '**Average Codeword Length / Bit Rate ($R$ or $BPP$):** Bits per symbol or bits per pixel (bpp), $\\bar{L} = \\sum p_i l_i$.',
-          '**Compression Speed & Memory Overhead:** Time and RAM needed for encoding and decoding (symmetry vs. asymmetry).',
-          '**Distortion / Reconstruction Quality (Lossy only):** Mean Squared Error ($MSE$), Signal-to-Noise Ratio ($SNR$), Peak $SNR$ ($PSNR$), and perceptual Mean Opinion Score ($MOS$).',
+        heading: 'Lossless vs. Lossy Compression Paradigms',
+        paragraphs: [
+          'Compression algorithms are broadly classified into two families—lossless and lossy—depending on whether exact reconstruction is required. Lossless algorithms treat data as exact sequences of symbols and remove only statistical or structural redundancy. Every bit lost in a bank ledger, software binary, or medical diagnostic image could corrupt meaning, so lossless recovery ($X = \\hat{X}$) is mandatory in those domains.',
+          'Lossy algorithms go one step further by exploiting limitations of the human visual and auditory systems. Because human eyes are insensitive to very high spatial frequencies and human ears cannot hear quiet tones masked by louder sounds, lossy encoders discard this irrelevant information via quantization. Although the process is irreversible ($\\hat{X} \\approx X$), it achieves compression ratios ten to one hundred times higher than lossless methods.',
         ],
-      },
-      {
-        heading: 'Comparison: Lossless vs. Lossy Compression',
         table: {
           headers: ['Parameter', 'Lossless Compression', 'Lossy Compression'],
           rows: [
-            ['Data Reconstruction', 'Exact bit-by-bit copy of original ($X = \\hat{X}$)', 'Close approximation ($\\hat{X} \\approx X$); some data lost'],
-            ['Compression Ratio', 'Moderate (typically 1.5:1 to 4:1)', 'High to Very High (10:1 to 100:1+)'],
-            ['Information Removed', 'Statistical / structural redundancy only', 'Redundancy + perceptual irrelevancy'],
+            ['Data Reconstruction', 'Exact bit-by-bit copy of original ($X = \\hat{X}$)', 'Close approximation ($\\hat{X} \\approx X$); minor distortion'],
+            ['Compression Ratio', 'Moderate (typically $1.5:1$ to $4:1$)', 'High to very high ($10:1$ to $100:1$ or more)'],
+            ['Information Removed', 'Statistical or structural redundancy only', 'Both redundancy and perceptual irrelevancy'],
             ['Reversibility', 'Completely reversible', 'Irreversible'],
-            ['Algorithms', 'Huffman, Arithmetic, LZ77, LZ78, LZW, BWT, JPEG-LS', 'JPEG, MP3, AAC, MPEG/H.264, Scalar/Vector Quantization'],
-            ['Typical Applications', 'Text, source code, executables, medical/legal archives', 'Photographs, streaming audio, movies, video calls'],
+            ['Repeated Re-encoding', 'Zero quality degradation across generations', 'Accumulates generation loss on repeated edits'],
+            ['Standard Algorithms', 'Huffman, Arithmetic, LZ77, LZ78, LZW, BWT, JPEG-LS', 'Scalar/Vector Quantization, DCT JPEG, MP3, AAC, H.264'],
+            ['Typical Applications', 'Text, source code, executables, medical DICOM, archives', 'Digital photos, streaming audio, movies, video calls'],
           ],
         },
+      },
+      {
+        heading: 'Measurements Used to Evaluate Compression Algorithms',
+        paragraphs: [
+          'To judge whether one compression scheme is better than another, engineers use standard quantitative metrics that capture size reduction, speed, memory use, and—for lossy codecs—reconstruction fidelity. Note that some textbooks define the reciprocal $N_{\\text{comp}} / N_{\\text{orig}}$ as the compression factor or rate, so it is always good practice to write the explicit formula in a GTU examination answer.',
+        ],
+        bullets: [
+          'Compression Ratio ($CR$): Defined as $\\text{Original Size} / \\text{Compressed Size}$. For example, compressing $1000\\text{ KB}$ to $250\\text{ KB}$ yields $CR = 4:1$.',
+          'Space Saving (Percentage Reduction): Measures the percentage of original space saved, calculated as $(1 - N_{\\text{comp}} / N_{\\text{orig}}) \\times 100\\%$.',
+          'Average Codeword Length / Bit Rate: Measures the average number of bits used per source symbol ($\\bar{L} = \\sum p_i l_i$) or bits per pixel (bpp) in images.',
+          'Execution Speed and Memory Overhead: Measures encoding/decoding time and RAM usage, distinguishing symmetric algorithms from asymmetric ones (slow encode, fast decode).',
+          'Distortion Metrics (Lossy Only): Evaluates fidelity loss using Mean Squared Error ($MSE$), Signal-to-Noise Ratio ($SNR$), Peak $SNR$ ($PSNR$), and subjective Mean Opinion Score ($MOS$).',
+        ],
       },
     ],
     formulas: [
       {
-        name: 'Compression Ratio, Compression Factor & Space Saving',
-        latex: 'CR = \\frac{N_{\\text{orig}}}{N_{\\text{comp}}}, \\qquad \\text{Space Saving (\\%)} = \\left(1 - \\frac{N_{\\text{comp}}}{N_{\\text{orig}}}\\right) \\times 100\\%',
+        name: 'Compression Ratio, Bit Rate & Space Saving',
+        latex: 'CR = \\frac{N_{\\text{orig}}}{N_{\\text{comp}}}, \\qquad \\text{Space Saving (\\%)} = \\left(1 - \\frac{N_{\\text{comp}}}{N_{\\text{orig}}}\\right) \\times 100\\%, \\qquad \\bar{L} = \\sum_{i=1}^{M} p_i l_i',
         variables: [
           { symbol: 'N_{\\text{orig}}', meaning: 'Size of original uncompressed data (bits or bytes)' },
           { symbol: 'N_{\\text{comp}}', meaning: 'Size of compressed output (bits or bytes)' },
           { symbol: 'CR', meaning: 'Compression Ratio (values $> 1$ indicate effective compression)' },
+          { symbol: '\\bar{L}', meaning: 'Average codeword length in bits per symbol' },
         ],
         meaning:
-          'Measures how compact the compressed representation is compared to the raw input.',
+          'Quantifies both the overall size reduction factor and the average number of bits spent per symbol.',
         example: {
-          problem: 'An image of size $1024 \\times 1024$ pixels at 8 bits/pixel ($1\\text{ MB}$) is compressed to $256\\text{ KB}$. Compute $CR$ and Space Saving.',
+          problem: 'An $8$-bit grayscale image of size $1024 \\times 1024$ pixels ($1024\\text{ KB}$) is compressed to $256\\text{ KB}$. Compute $CR$, Space Saving, and output bit rate.',
           steps: [
-            '$N_{\\text{orig}} = 1024\\text{ KB}$, $N_{\\text{comp}} = 256\\text{ KB}$.',
-            '$CR = 1024 / 256 = 4$ (or $4:1$).',
-            '$\\text{Space Saving} = (1 - 256/1024) \\times 100\\% = 75\\%$.',
+            'Given: $N_{\\text{orig}} = 1024\\text{ KB}$ (at $8\\text{ bpp}$), $N_{\\text{comp}} = 256\\text{ KB}$.',
+            'Compression Ratio: $CR = \\frac{1024}{256} = 4$ (written as $4:1$).',
+            'Space Saving: $\\left(1 - \\frac{256}{1024}\\right) \\times 100\\% = 0.75 \\times 100\\% = 75\\%$.',
+            'Output Bit Rate: $\\frac{8\\text{ bpp}}{4} = 2\\text{ bits/pixel}$.',
           ],
-          result: '$CR = 4:1$, Space Saving $= 75\\%$, Average rate $= 8 / 4 = 2\\text{ bpp}$.',
+          result: '$CR = 4:1$, Space Saving $= 75\\%$, and compressed bit rate $= 2\\text{ bpp}$.',
         },
       },
     ],
     quickRevisionNotes: [
-      'Lossless removes redundancy (exact recovery); Lossy removes redundancy + irrelevancy (approximate recovery, higher CR).',
-      'Always define both Compression Ratio ($N_{\\text{orig}}/N_{\\text{comp}}$) and Bit Rate (bits/symbol or bpp) in GTU 3-mark metric questions.',
-      'For lossless compression, reconstruction error is strictly 0; for lossy, evaluate MSE and SNR/PSNR.',
+      'Lossless compression removes redundancy only ($X = \\hat{X}$); lossy compression removes redundancy and perceptual irrelevancy ($\\hat{X} \\approx X$).',
+      'Always write the exact formula for Compression Ratio ($N_{\\text{orig}} / N_{\\text{comp}}$) and Space Saving in 3-mark metric questions.',
+      'For lossless compression, distortion is zero; for lossy compression, report $MSE$, $SNR$, or $PSNR$ alongside bit rate.',
     ],
   },
   {
@@ -121,49 +141,69 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Two-Stage Compression Architecture (Modeling + Coding)',
     introduction: {
       whatItIs:
-        'Almost every modern lossless compression algorithm splits the task into two cleanly separated stages: Modeling (estimating structure and probabilities) and Coding (turning those probabilities or predictions into compact bitstreams).',
+        'Virtually every modern lossless compression algorithm separates the compression task into two distinct stages: Modeling, which learns the structure and probabilities of the source data, and Coding, which converts those probabilities into a compact binary bitstream.',
       purpose:
-        'Separating Modeling from Coding allows engineers to pair a domain-specific predictor/model (e.g., Markov model for text, pixel predictor for images) with a general optimal entropy coder (e.g., Huffman or Arithmetic coding).',
+        'Decoupling modeling from coding allows engineers to design specialized models for text, images, or audio while reusing proven, general-purpose entropy coders such as Huffman or Arithmetic coding.',
       whyInCompression:
-        'A coder can never beat the entropy implied by the model. Improving the model lowers conditional uncertainty, while improving the coder approaches that entropy limit cleanly.',
+        'A coder can never compress below the entropy defined by the model. Improving the model reduces conditional uncertainty, while improving the coder helps approach that theoretical limit closely.',
       beginnerAnalogy:
-        'Imagine a weather forecaster (the Model) predicting tomorrow’s rain probability, and a telegraph operator (the Coder) assigning short Morse signals to common outcomes and longer signals to rare outcomes.',
+        'Think of a weather forecaster (the Model) estimating tomorrow’s probability of rain from cloud patterns, and a telegraph operator (the Coder) assigning short signals to likely forecasts and longer signals to rare surprises.',
     },
     definitions: [
       {
         term: 'Data Modeling',
         definition:
-          'The stage of compression that analyzes the source data to extract structural patterns, dependencies, or probability distributions used to predict future symbols.',
-        keywords: ['extract patterns', 'probability distribution', 'prediction'],
+          'Data modeling is the first stage of a compression system that examines the incoming data to discover structural patterns, correlations, or statistical dependencies. It summarizes this knowledge as symbol probability estimates or prediction residuals, which directly determine the minimum bit rate achievable by the encoder.',
+        keywords: ['patterns', 'correlations', 'probability estimates', 'prediction residuals'],
       },
       {
         term: 'Coding (Entropy Coding)',
         definition:
-          'The stage that maps symbols, residuals, or events—using the probabilities supplied by the model—into a compact binary representation (codewords or arithmetic tags).',
-        keywords: ['binary representation', 'codewords', 'probabilities'],
+          'Coding is the second stage of compression that maps source symbols or prediction errors into a binary bitstream using the probability distribution supplied by the model. It achieves compression by assigning shorter bit sequences to high-probability events and longer bit sequences to rare events.',
+        keywords: ['binary bitstream', 'variable-length codes', 'probabilities', 'entropy limit'],
+      },
+      {
+        term: 'Adaptive (Synchronized) Model',
+        definition:
+          'An adaptive model is a statistical model whose probability estimates are updated dynamically as each symbol is processed during encoding and decoding. Because both the encoder and decoder follow the exact same update rules on previously decoded symbols, no separate probability table needs to be transmitted.',
+        keywords: ['dynamic update', 'synchronized decoder', 'no header overhead', 'single pass'],
       },
     ],
     theory: [
       {
-        heading: 'How Modeling and Coding Work Together',
-        bullets: [
-          '**Stage 1 — Modeling:** Observes source symbols $x_1, x_2, \\dots, x_n$ and produces a probability estimate $P(x_i \\mid \\text{context})$ or a prediction error residual $e_i = x_i - \\hat{x}_i$.',
-          '**Stage 2 — Coding:** Uses the model’s probability estimates to assign shorter bit sequences to high-probability events and longer bit sequences to rare events.',
-          '**Symmetry at Decoder:** The decoder uses the exact reverse coder and an identical (or synchronized adaptive) model to recover the original data.',
+        heading: 'Two-Stage Compression Architecture and Working Principle',
+        paragraphs: [
+          'Trying to compress raw data with a single monolithic algorithm often leads to poor results because different data types behave very differently. Text follows grammatical rules, photographs have smooth gradients between adjacent pixels, and speech exhibits periodic vocal oscillations. Separating compression into Modeling and Coding solves this cleanly.',
+          'During encoding, the Modeling stage inspects each incoming symbol $x_i$ along with its surrounding context (earlier characters or neighboring pixels) and either outputs a conditional probability distribution $P(x_i \\mid \\text{context})$ or subtracts a predicted value $\\hat{x}_i$ to form a small prediction residual $e_i = x_i - \\hat{x}_i$. The Coding stage then takes these probabilities or residuals and generates an optimal binary bitstream using an entropy coder such as Huffman or Arithmetic coding.',
+          'At the receiving end, the decoder reverses the steps in exact lockstep. First, the decoder’s Coding stage reads bits from the compressed stream using the current probability table to recover the symbol or residual. Next, the decoder’s Modeling stage uses the recovered value to reconstruct the original data and updates its model identically so it stays synchronized with the encoder for the next symbol.',
         ],
       },
       {
-        heading: 'Compare & Contrast: Modeling vs. Coding',
+        heading: 'Compare and Contrast: Modeling vs. Coding',
+        paragraphs: [
+          'Although Modeling and Coding work together inside every compressor, they play fundamentally different roles. The model sets the theoretical compression limit by lowering the source’s conditional entropy, whereas the coder ensures that few bits are wasted above that limit.',
+        ],
         table: {
-          headers: ['Aspect', 'Modeling', 'Coding'],
+          headers: ['Aspect', 'Modeling Stage', 'Coding Stage'],
           rows: [
-            ['Primary Goal', 'Discover structure, correlations, and symbol probabilities', 'Assign shortest possible binary bit representations'],
-            ['Input / Output', 'Raw data $\\rightarrow$ Probability table / Residuals / Contexts', 'Symbols + Probabilities $\\rightarrow$ Compressed bitstream'],
-            ['Domain Dependence', 'Data-specific (text vs. image vs. audio models differ)', 'Generic / Domain-independent mathematical engines'],
-            ['Effect on Compression', 'Reduces effective entropy by capturing context', 'Approaches the entropy bound set by the model'],
-            ['Examples', 'Markov models, PPM context tables, JPEG-LS/CALIC predictors', 'Huffman coding, Arithmetic coding, Golomb/Rice coding'],
+            ['Primary Function', 'Extracts structure, correlations, and symbol probabilities', 'Converts symbols and probabilities into compact binary bits'],
+            ['Input and Output', 'Raw data $\\rightarrow$ probability distribution or residuals', 'Symbols + probabilities $\\rightarrow$ compressed bitstream'],
+            ['Domain Dependence', 'Highly domain-specific (text, image, audio models differ)', 'Domain-independent mathematical engine'],
+            ['Impact on Compression', 'Actively lowers effective source entropy $H_{\\text{model}}$', 'Approaches the entropy limit set by the model'],
+            ['Representative Methods', 'Probability histograms, Markov models, PPM, GAP/MED predictors', 'Huffman, Adaptive Huffman, Arithmetic, Golomb–Rice'],
           ],
         },
+      },
+      {
+        heading: 'Why Separating Modeling from Coding Is Beneficial',
+        paragraphs: [
+          'Because modeling and coding have clean mathematical interfaces, improvements in one stage immediately benefit systems without requiring a redesign of the other.',
+        ],
+        bullets: [
+          'Modularity and Reuse: One general-purpose Arithmetic coder can be paired with a text context model (PPM) or an image pixel model (CALIC).',
+          'Independent Optimization: Researchers can focus separately on better predictors (lowering residual entropy) and faster, tighter bit packers.',
+          'Adaptive Flexibility: With Arithmetic coding, probability distributions supplied by the model can change on every single symbol without rebuilding code trees.',
+        ],
       },
     ],
     formulas: [
@@ -171,17 +211,17 @@ export const TOPICS_PART_1: Topic[] = [
         name: 'Model-Guided Expected Code Length Bound',
         latex: 'H_{\\text{model}}(X) \\le \\bar{L} < H_{\\text{model}}(X) + 1',
         variables: [
-          { symbol: 'H_{\\text{model}}(X)', meaning: 'Entropy computed using the model’s estimated probabilities' },
-          { symbol: '\\bar{L}', meaning: 'Average bits per symbol produced by an optimal prefix coder (e.g., Huffman)' },
+          { symbol: 'H_{\\text{model}}(X)', meaning: 'Entropy computed under the model’s probability estimates' },
+          { symbol: '\\bar{L}', meaning: 'Average bits per symbol achieved by an optimal prefix coder' },
         ],
         meaning:
-          'Even the best prefix coder cannot compress below the entropy defined by the model; better modeling reduces $H_{\\text{model}}(X)$ itself.',
+          'Even an ideal prefix coder cannot compress below the entropy implied by the model; improving the model lowers $H_{\\text{model}}(X)$ directly.',
       },
     ],
     quickRevisionNotes: [
-      'Modeling = understanding/predicting data; Coding = generating optimal bits from probabilities.',
-      'Better model lowers source entropy; better coder gets closer to that entropy.',
-      'Arithmetic coding separates modeling and coding most cleanly because probabilities can change at every symbol without rebuilding trees.',
+      'Modeling discovers data structure and supplies probabilities; Coding converts those probabilities into binary bits.',
+      'Better modeling lowers the achievable entropy bound, while better coding reduces wastage above that bound.',
+      'Arithmetic coding separates modeling and coding most cleanly because probabilities can vary on every symbol.',
     ],
   },
   {
@@ -197,42 +237,65 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive First-Order Entropy & Self-Information Analyzer',
     introduction: {
       whatItIs:
-        'Entropy, introduced by Claude Shannon (1948), measures the average uncertainty or information content per symbol generated by a discrete information source.',
+        'Entropy, formulated by Claude Shannon in 1948, is a mathematical measure of the average uncertainty or information content associated with a random discrete source.',
       purpose:
-        'It establishes the fundamental theoretical lower bound on the average number of bits per symbol required for lossless data compression.',
+        'In data compression, entropy establishes the fundamental theoretical lower bound on the average number of bits per symbol required to represent a source without losing any information, under the assumptions of the source model.',
       whyInCompression:
-        'Without knowing a source’s entropy, we cannot know whether a compression algorithm is optimal or how much room for improvement remains. Conditional entropy further captures savings when symbols depend on prior context.',
+        'Without knowing a source’s entropy, an engineer cannot judge whether a compression algorithm is close to optimal or whether further compression is mathematically possible. Conditional entropy extends this idea to sources where symbols depend on previous context.',
       beginnerAnalogy:
-        'If a coin is rigged to land Heads 99% of the time, knowing it landed Heads is unsurprising (low information). A fair coin (50/50) carries maximum surprise (1 bit of entropy per toss).',
+        'Imagine flipping a trick coin that lands Heads 99% of the time: being told it landed Heads carries almost no surprise (very low information). A fair 50/50 coin carries maximum surprise—exactly 1 bit of entropy per toss.',
     },
     definitions: [
       {
         term: 'Self-Information ($i(A)$)',
         definition:
-          'The amount of information gained when an event $A$ with probability $P(A)$ occurs: $i(A) = \\log_2 \\frac{1}{P(A)} = -\\log_2 P(A)$ bits.',
-        keywords: ['self-information', 'rare event', '-log2 P(A)', 'bits'],
+          'Self-information measures the amount of information gained when a specific event or symbol $A$ with occurrence probability $P(A)$ is observed. It is defined as $i(A) = \\log_2(1 / P(A)) = -\\log_2 P(A)$ bits, reflecting the principle that rare events convey more information than highly predictable ones.',
+        keywords: ['uncertainty', 'rare event', 'logarithm base 2', 'bits'],
       },
       {
         term: 'First-Order Entropy ($H(S)$)',
         definition:
-          'The average self-information per symbol of a discrete memoryless source $S$ with symbol probabilities $P(a_i)$: $H(S) = -\\sum_{i=1}^{M} P(a_i) \\log_2 P(a_i)$ bits/symbol.',
+          'Entropy is a measure of the average uncertainty or information content associated with a random source. In data compression, first-order entropy $H(S) = -\\sum_{i=1}^M p_i \\log_2 p_i$ represents the theoretical minimum average number of bits per symbol required to encode the symbols of an independent source without losing information.',
         keywords: ['average information', 'uncertainty', 'lower bound', 'bits per symbol'],
       },
       {
         term: 'Conditional Entropy ($H(Y|X)$)',
         definition:
-          'The remaining average uncertainty (entropy) about symbol $Y$ given that previous or related symbol $X$ is already known: $H(Y|X) = -\\sum_{x,y} P(x,y) \\log_2 P(y|x)$.',
-        keywords: ['remaining uncertainty', 'given X', 'context dependence', 'H(Y|X) <= H(Y)'],
+          'Conditional entropy measures the average remaining uncertainty about a random symbol $Y$ given that a related or preceding symbol $X$ is already known. Mathematically given by $H(Y \\mid X) = -\\sum_{x,y} P(x,y) \\log_2 P(y \\mid x)$, it is always less than or equal to the unconditional entropy $H(Y)$ whenever correlation exists.',
+        keywords: ['remaining uncertainty', 'given context', 'correlation', 'H(Y|X) <= H(Y)'],
+      },
+      {
+        term: 'Shannon’s Source Coding Theorem',
+        definition:
+          'Shannon’s Source Coding Theorem states that for a discrete memoryless source with entropy $H(S)$, no lossless uniquely decodable code can achieve an average codeword length smaller than $H(S)$ bits per symbol, while optimal block or arithmetic coders can approach $H(S)$ arbitrarily closely.',
+        keywords: ['lower bound', 'uniquely decodable', 'average length', 'lossless limit'],
       },
     ],
     theory: [
       {
-        heading: 'Key Properties of Shannon Entropy',
+        heading: 'From Self-Information to Shannon Entropy',
+        paragraphs: [
+          'In information theory, the term "information" is tied directly to surprise or uncertainty reduction. If an event is guaranteed to happen ($P(A) = 1$), learning that it happened gives zero new information ($-\\log_2 1 = 0$ bits). Conversely, observing a rare symbol ($P(A) = 1/16$) provides $-\\log_2(1/16) = 4$ bits of self-information.',
+          'Because a source produces different symbols with different probabilities $p_1, p_2, \\dots, p_M$, we compute the expected (probability-weighted) self-information across the entire alphabet. This weighted average is the first-order entropy $H(S)$. Using logarithm base $2$ expresses entropy directly in bits per symbol, matching binary computer representations.',
+        ],
+      },
+      {
+        heading: 'Key Properties of Entropy',
+        paragraphs: [
+          'Shannon entropy satisfies several mathematical properties that explain how data compression behaves in practice:',
+        ],
         bullets: [
-          '**Non-negativity:** $H(S) \\ge 0$. Entropy is $0$ only when one symbol has probability $1$ (zero uncertainty).',
-          '**Maximum Entropy:** For an alphabet of size $M$, $H(S) \\le \\log_2 M$, achieved when all $M$ symbols are equally likely ($P(a_i) = 1/M$).',
-          '**Shannon’s Source Coding Theorem:** No lossless uniquely decodable code can achieve an average code length $\\bar{L} < H(S)$.',
-          '**Conditioning Reduces Entropy:** $H(X_n \\mid X_{n-1}) \\le H(X_n)$, which justifies using Markov and context models.',
+          'Non-Negativity: $H(S) \\ge 0$ always, because $0 \\le p_i \\le 1$ implies $-\\log_2 p_i \\ge 0$. Entropy equals $0$ only when one symbol has probability $1$ (zero uncertainty).',
+          'Maximum Entropy at Uniform Distribution: For an alphabet of size $M$, $H(S) \\le \\log_2 M$. Equality holds only when all symbols are equally likely ($p_i = 1/M$), meaning a uniform source cannot be compressed by symbol-wise variable-length coding.',
+          'Source Coding Lower Bound: Any uniquely decodable symbol code must satisfy $\\bar{L} \\ge H(S)$.',
+          'Conditioning Reduces Uncertainty: Knowing a context symbol $X$ never increases average uncertainty about $Y$, so $H(Y \\mid X) \\le H(Y)$, with equality only when $X$ and $Y$ are statistically independent.',
+        ],
+      },
+      {
+        heading: 'Why First-Order Entropy Differs from True Source Entropy',
+        paragraphs: [
+          'First-order entropy assumes each symbol is drawn independently from a fixed histogram. Real data—such as English sentences or natural images—contains strong sequential correlations: in English, the letter "u" almost certainly follows "q", and adjacent pixels in an image usually have nearly identical brightness.',
+          'When we model those dependencies, conditional entropy $H(X_n \\mid X_{n-1})$ drops significantly below the first-order estimate $H(X_n)$. That is why context-based compressors (Markov models, PPM, BWT, and spatial image predictors) achieve much higher compression than simple zero-order Huffman coding.',
         ],
       },
     ],
@@ -242,37 +305,38 @@ export const TOPICS_PART_1: Topic[] = [
         latex: 'H(S) = -\\sum_{i=1}^{M} p_i \\log_2 p_i = \\sum_{i=1}^{M} p_i \\log_2 \\left(\\frac{1}{p_i}\\right)',
         variables: [
           { symbol: 'M', meaning: 'Number of distinct symbols in the source alphabet' },
-          { symbol: 'p_i', meaning: 'Probability of occurrence of symbol $a_i$ (with $0 \\log_2 0 = 0$)' },
-          { symbol: 'H(S)', meaning: 'First-order entropy in bits/symbol' },
+          { symbol: 'p_i', meaning: 'Probability of occurrence of symbol $a_i$ (using $0 \\log_2 0 = 0$)' },
+          { symbol: 'H(S)', meaning: 'First-order entropy in bits per symbol' },
         ],
         meaning:
-          'Gives the minimum average bits per symbol achievable when symbols are coded independently.',
+          'Gives the theoretical minimum average bits per symbol achievable when symbols are modeled independently.',
         example: {
-          problem: 'Calculate the first-order entropy of `"1 2 3 2 3 4 5 4 5 6 7 8 9 8 9 10"` (GTU Winter 2024 Q.1(b)).',
+          problem: 'Calculate the first-order entropy of the message "1 2 3 2 3 4 5 4 5 6 7 8 9 8 9 10" (GTU Winter 2024 Q.1(b)).',
           steps: [
-            'Total symbols $N = 16$.',
-            'Frequencies: `1`(1), `2`(2), `3`(2), `4`(2), `5`(2), `6`(1), `7`(1), `8`(2), `9`(2), `10`(1).',
-            '6 symbols have $p = 2/16 = 1/8$ ($-\\log_2(1/8) = 3$); 4 symbols have $p = 1/16$ ($-\\log_2(1/16) = 4$).',
-            '$H = 6 \\times \\frac{2}{16} \\times 3 + 4 \\times \\frac{1}{16} \\times 4 = \\frac{36}{16} + \\frac{16}{16} = \\frac{52}{16} = 3.25$ bits/symbol.',
+            'Given: Total number of tokens $N = 16$.',
+            'Count frequencies: symbols `2, 3, 4, 5, 8, 9` each appear $2$ times ($p = 2/16 = 1/8$); symbols `1, 6, 7, 10` each appear $1$ time ($p = 1/16$).',
+            'Self-information for $p = 1/8$: $-\\log_2(1/8) = \\log_2(8) = 3$ bits. Contribution per symbol: $(1/8) \\times 3 = 3/8$. Across $6$ symbols: $6 \\times 3/8 = 18/8 = 2.25$.',
+            'Self-information for $p = 1/16$: $-\\log_2(1/16) = \\log_2(16) = 4$ bits. Contribution per symbol: $(1/16) \\times 4 = 1/4$. Across $4$ symbols: $4 \\times 1/4 = 1.00$.',
+            'Sum all contributions: $H(S) = 2.25 + 1.00 = 3.25$ bits/symbol.',
           ],
-          result: '$H = 3.25$ bits/symbol.',
+          result: '$H(S) = 3.25\\text{ bits/symbol}$.',
         },
       },
       {
         name: 'Conditional Entropy',
         latex: 'H(Y \\mid X) = -\\sum_{x \\in \\mathcal{X}} \\sum_{y \\in \\mathcal{Y}} P(x, y) \\log_2 P(y \\mid x)',
         variables: [
-          { symbol: 'P(x,y)', meaning: 'Joint probability of observing $x$ followed by $y$' },
-          { symbol: 'P(y \\mid x)', meaning: 'Conditional probability of $y$ given $x$' },
+          { symbol: 'P(x, y)', meaning: 'Joint probability of observing context $x$ and symbol $y$' },
+          { symbol: 'P(y \\mid x)', meaning: 'Conditional probability of symbol $y$ given context $x$' },
         ],
         meaning:
-          'Quantifies how many bits are still required per symbol after knowing the context $x$.',
+          'Measures the average bits per symbol still required once the context $X$ is known.',
       },
     ],
     quickRevisionNotes: [
-      'Always take log base 2 to express entropy in bits/symbol: $\\log_2 x = \\frac{\\ln x}{\\ln 2}$.',
-      'Remember $H(Y|X) \\le H(Y)$: context can never increase average uncertainty.',
-      'For 2024 Q.1(b), count frequencies carefully: 16 tokens total, $H = 3.25$ bits/symbol.',
+      'Always use base-2 logarithms so entropy is expressed in bits/symbol: $\\log_2 x = \\ln x / \\ln 2$.',
+      'Maximum first-order entropy is $\\log_2 M$ when all $M$ symbols are equiprobable.',
+      'Conditional entropy obeys $H(Y \\mid X) \\le H(Y)$, proving why context modeling improves compression.',
     ],
   },
   {
@@ -285,50 +349,68 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Markov & Source Modeling Visualizer',
     introduction: {
       whatItIs:
-        'Source models formalize how data is generated so a compression encoder can compute accurate probabilities or predictions for incoming symbols.',
+        'Source models are mathematical descriptions of how data is generated, allowing a compression algorithm to assign accurate probabilities or predictions to incoming symbols.',
       purpose:
-        'Different data types behave differently: some follow physical laws (speech vocal tract), some behave like independent draws (probability model), and others depend strongly on recent history (Markov models).',
+        'Different types of data possess different underlying structure: speech reflects physical vocal-tract acoustics, random symbols behave like independent draws, and text or scanned images depend strongly on immediately preceding symbols.',
       whyInCompression:
-        'Assuming symbols are independent misses huge correlations (e.g., `u` almost always follows `q` in English, or adjacent pixels in an image share nearly identical brightness). Markov models exploit this sequential correlation.',
+        'Treating symbols as independent wastes compression potential whenever patterns exist across adjacent symbols. Markov models capture sequential dependencies directly and dramatically reduce conditional entropy.',
       beginnerAnalogy:
-        'If you read the letters `"th"`, you immediately expect `"e"` or `"a"` next—not `"z"`. A Probability Model just counts how common every letter is overall, whereas a Markov Model looks at the last few letters to predict the next one.',
+        'If you see the letters "th" at the start of a word, you naturally expect "e" or "a" next rather than "z". A probability model only counts how common each letter is overall in the dictionary, whereas a Markov model looks at the last few letters before making a prediction.',
     },
     definitions: [
       {
         term: 'Physical Model',
         definition:
-          'A model built from knowledge of the physical process generating the data (for example, speech synthesis vocal-tract equations or document scanner physics).',
-        keywords: ['physical process', 'domain physics', 'generation mechanism'],
+          'A physical model describes a data source using equations or properties derived from the physical process that generates the signal. Examples include modeling vocal-tract resonance in human speech or optical scanning mechanics in document imaging, often paired with statistical residual coding.',
+        keywords: ['physical process', 'signal generation', 'domain physics', 'linear prediction'],
       },
       {
         term: 'Probability Model',
         definition:
-          'The simplest statistical model (zero-order / i.i.d.) that treats each source output as independent and characterizes the source solely by individual symbol probabilities $P(a_i)$.',
-        keywords: ['independent', 'symbol probabilities', 'zero-order'],
+          'A probability model (also called a zero-order or memoryless model) assumes that each symbol emitted by the source is statistically independent of all previous symbols. It characterizes the source completely through individual symbol occurrence probabilities $P(a_i)$, typically estimated from a frequency histogram.',
+        keywords: ['memoryless', 'independent symbols', 'zero-order', 'frequency histogram'],
       },
       {
-        term: 'Markov Model (k-th Order)',
+        term: 'Markov Model ($k$-th Order)',
         definition:
-          'A stochastic state model in which the probability of the next symbol depends only on the preceding $k$ symbols (the current state/context) and not on earlier history: $P(x_n \\mid x_{n-1}, \\dots, x_1) = P(x_n \\mid x_{n-1}, \\dots, x_{n-k})$.',
-        keywords: ['preceding k symbols', 'state transition', 'conditional probability'],
+          'A $k$-th order Markov model is a state-based statistical model in which the probability of the next symbol depends strictly on the $k$ immediately preceding symbols (the current state) rather than the entire earlier history. It satisfies $P(x_n \\mid x_{n-1}, \\dots, x_1) = P(x_n \\mid x_{n-1}, \\dots, x_{n-k})$, capturing local sequential correlation.',
+        keywords: ['state transition', 'preceding k symbols', 'conditional probability', 'sequential correlation'],
+      },
+      {
+        term: 'Composite Source Model',
+        definition:
+          'A composite source model represents heterogeneous data that alternates between distinct statistical regimes, such as a scanned page containing text, blank margins, and halftone photographs. It models the output as a switch that selects among multiple individual sub-source models depending on the local region.',
+        keywords: ['heterogeneous data', 'sub-sources', 'mode switching', 'mixed documents'],
       },
     ],
     theory: [
       {
         heading: 'Types of Models Used in Data Compression',
-        bullets: [
-          '**1. Physical Models:** Use physics of the source (e.g., linear predictive speech model simulating vocal tract resonances). Effective when physical structure is well understood, though often combined with statistical models.',
-          '**2. Probability Models (Memoryless / Zero-Order):** Assume independent and identically distributed (i.i.d.) symbols. Easy to build via simple frequency histograms; yields first-order entropy $H = -\\sum p_i \\log_2 p_i$.',
-          '**3. Markov Models:** Model inter-symbol dependence. In a **1st-order Markov model**, state $S_i$ represents the previous symbol $x_{n-1}$; transition probability $P(x_n \\mid x_{n-1})$ drives compression.',
-          '**4. Composite Source Model:** Models data that switches between multiple distinct regimes (e.g., mixed text, whitespace, and graphics in a scanned document) using a switch controlling multiple sub-sources.',
+        paragraphs: [
+          'Selecting an appropriate source model is often the single most important decision when designing a compression system. Even the best entropy coder cannot remove structure that the model fails to capture. In Data Compression, four principal categories of models are used.',
+          'First, Physical Models rely on known laws of physics or biology behind data generation. In speech coding, for instance, vocal-tract models predict upcoming audio samples from past samples using linear predictive filters, leaving only small excitation errors to be coded. Second, Probability Models represent the simplest statistical approach: they ignore symbol order, count how often each symbol appears, and estimate $P(a_i) = \\text{count}(a_i) / N$. While easy to build, zero-order probability models miss strong correlations between neighbors.',
+          'Third, Markov Models generalize probability models by introducing memory of the past $k$ symbols. In a first-order Markov model ($k = 1$), each distinct previous symbol acts as a state $S_i$, and transition probabilities $P(a_j \\mid S_i)$ specify how likely symbol $a_j$ is to appear next. Fourth, Composite Source Models handle mixed documents by switching dynamically among separate sub-models when data shifts from one statistical pattern to another.',
         ],
+        table: {
+          headers: ['Model Type', 'Core Assumption', 'Complexity / State Space', 'Typical Compression Application'],
+          rows: [
+            ['Physical Model', 'Driven by physical generation laws', 'Domain-specific equations', 'Speech coding (LPC vocal-tract model), telemetry'],
+            ['Probability Model (Zero-Order)', 'All symbols are independent (i.i.d.)', 'Simple table of size $M$', 'Basic static Huffman coding, raw histograms'],
+            ['Markov Model ($k$-th Order)', 'Next symbol depends on last $k$ symbols', '$M^k$ possible states', 'Text compression (PPM), binary fax images (JBIG)'],
+            ['Composite Source Model', 'Source switches across multiple regimes', 'Multiple sub-models + switch', 'Mixed text/image scanned pages, CALIC modes'],
+          ],
+        },
       },
       {
-        heading: 'Why Markov Models Excel in Image & Text Compression',
+        heading: 'Working Principle and Trade-Offs of Markov Models',
+        paragraphs: [
+          'Markov models are especially powerful for binary facsimile images and natural language text. Consider a black-and-white scanned document where pixels occur in long horizontal runs of White ($W$) or Black ($B$). Knowing that the current pixel is White makes it overwhelmingly likely (say $95\\%$) that the next pixel is also White, whereas after a Black pixel the chance of seeing Black remains high (say $80\\%$). By maintaining one coding table for State $W$ and a second table for State $B$, the compressor exploits these skewed transition probabilities to cut the average bit rate nearly in half.',
+          'However, increasing the Markov order $k$ introduces an important engineering trade-off. For an alphabet of size $M$, a $k$-th order Markov model has $M^k$ possible states. When $k$ grows too large relative to the file size, most states are visited rarely or never, causing unreliable probability estimates and excessive memory use—a phenomenon called context dilution.',
+        ],
         bullets: [
-          'In binary fax images (black/white pixels), long runs of white or black occur: $P(W\\mid W) \\gg P(B\\mid W)$ and $P(B\\mid B) \\gg P(W\\mid B)$.',
-          'Using separate Huffman/arithmetic tables per Markov state drastically lowers average bits/pixel compared to a single zero-order probability table.',
-          'Trade-off: A $k$-th order Markov model over alphabet size $M$ requires $M^k$ states—higher $k$ gives sharper predictions but suffers from sparse statistics (context dilution).',
+          'Entropy Reduction: Markov conditioning guarantees $H_{\\text{Markov}} = \\sum_i P(S_i) H(X \\mid S_i) \\le H_0$.',
+          'State Explosion: With ASCII text ($M = 256$), a $3$-rd order table would need $256^3 > 16.7\\text{ million}$ states if stored densely, requiring sparse trie structures as used in PPM.',
+          'Non-Stationary Data: Adaptive Markov models update transition counts dynamically to track changing statistics across a file.',
         ],
       },
     ],
@@ -337,28 +419,28 @@ export const TOPICS_PART_1: Topic[] = [
         name: 'First-Order Markov Chain Entropy',
         latex: 'H_{\\text{Markov}} = \\sum_{i=1}^{M} P(S_i) H(X \\mid S_i) = -\\sum_{i=1}^{M} P(S_i) \\sum_{j=1}^{M} P(a_j \\mid S_i) \\log_2 P(a_j \\mid S_i)',
         variables: [
-          { symbol: 'S_i', meaning: 'Current state (previous symbol or context)' },
+          { symbol: 'S_i', meaning: 'Current Markov state (preceding symbol or context)' },
           { symbol: 'P(S_i)', meaning: 'Stationary probability of being in state $S_i$' },
-          { symbol: 'P(a_j \\mid S_i)', meaning: 'Transition probability of emitting $a_j$ from state $S_i$' },
+          { symbol: 'P(a_j \\mid S_i)', meaning: 'Transition probability of emitting symbol $a_j$ from state $S_i$' },
         ],
         meaning:
-          'Weighted average of conditional entropies across all Markov states; always $\\le$ the zero-order entropy $H(X)$.',
+          'Computes the stationary-weighted conditional entropy across all Markov states, which is always less than or equal to the zero-order entropy.',
         example: {
-          problem: 'Binary image with $P(W)=0.8, P(B)=0.2$, where $P(W\\mid W)=0.95, P(B\\mid W)=0.05$ and $P(B\\mid B)=0.8, P(W\\mid B)=0.2$. Compare zero-order vs. 1st-order Markov entropy.',
+          problem: 'A binary image has $P(W)=0.8, P(B)=0.2$, with $P(W\\mid W)=0.95, P(B\\mid W)=0.05$ and $P(B\\mid B)=0.80, P(W\\mid B)=0.20$. Compare zero-order entropy and first-order Markov entropy.',
           steps: [
-            'Zero-order: $H_0 = -0.8\\log_2(0.8) - 0.2\\log_2(0.2) = 0.722$ bits/pixel.',
-            '$H(X\\mid W) = -0.95\\log_2(0.95) - 0.05\\log_2(0.05) = 0.286$ bits.',
-            '$H(X\\mid B) = -0.8\\log_2(0.8) - 0.2\\log_2(0.2) = 0.722$ bits.',
-            '$H_{\\text{Markov}} = 0.8(0.286) + 0.2(0.722) = 0.373$ bits/pixel (nearly half of $H_0$!).',
+            'Zero-order entropy: $H_0 = -0.8\\log_2(0.8) - 0.2\\log_2(0.2) = 0.2575 + 0.4644 = 0.7219\\text{ bpp}$.',
+            'State $W$ conditional entropy: $H(X\\mid W) = -0.95\\log_2(0.95) - 0.05\\log_2(0.05) = 0.2864\\text{ bpp}$.',
+            'State $B$ conditional entropy: $H(X\\mid B) = -0.80\\log_2(0.80) - 0.20\\log_2(0.20) = 0.7219\\text{ bpp}$.',
+            'Weighted Markov entropy: $H_{\\text{Markov}} = 0.8(0.2864) + 0.2(0.7219) = 0.2291 + 0.1444 = 0.3735\\text{ bpp}$.',
           ],
-          result: '$H_{\\text{Markov}} = 0.373\\text{ bpp} < H_0 = 0.722\\text{ bpp}$.',
+          result: '$H_{\\text{Markov}} = 0.3735\\text{ bpp}$, nearly $48\\%$ lower than zero-order entropy $H_0 = 0.7219\\text{ bpp}$.',
         },
       },
     ],
     quickRevisionNotes: [
-      'Physical Model = domain physics; Probability Model = independent symbols; Markov Model = depends on past $k$ symbols.',
-      '1st-order Markov property: $P(x_n | x_{n-1}, x_{n-2}, \\dots) = P(x_n | x_{n-1})$.',
-      'Always include a small 2-state (W/B) Markov transition diagram in GTU 4-mark & 7-mark modeling answers.',
+      'Physical models use generation physics; Probability models assume independent symbols; Markov models condition on the previous $k$ symbols.',
+      'First-order Markov property: $P(x_n \\mid x_{n-1}, x_{n-2}, \\dots) = P(x_n \\mid x_{n-1})$.',
+      'In GTU 4-mark and 7-mark modeling answers, include the 2-state ($W/B$) transition diagram and show how $H_{\\text{Markov}} < H_0$.',
     ],
   },
   {
@@ -371,53 +453,55 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Prefix Tree & Sardinas-Patterson UDC Checker',
     introduction: {
       whatItIs:
-        'When we use variable-length binary codewords (without commas or separators between them), we must guarantee that any concatenated sequence of codewords can be decoded back into one and only one original symbol sequence.',
+        'When variable-length binary codewords are transmitted back-to-back without separators or commas, the receiver must be able to parse the bit stream into one and only one sequence of original symbols.',
       purpose:
-        'Uniquely Decodable Codes (UDCs) prevent decoding ambiguity, while Prefix (Instantaneous) Codes allow immediate symbol-by-symbol decoding with zero lookahead.',
+        'Uniquely Decodable Codes (UDCs) guarantee that decoding is completely unambiguous, while Prefix (Instantaneous) Codes additionally ensure that each codeword can be recognized immediately as soon as its last bit arrives.',
       whyInCompression:
-        'Every practical variable-length lossless compressor (Huffman, Golomb, Rice) relies on generating prefix codes so the decoder never gets confused where one codeword ends and the next begins.',
+        'Practical entropy coders such as Huffman, Golomb, and Rice coding generate prefix codes because instantaneous decoding eliminates buffering delays and guarantees error-free symbol boundary detection.',
       beginnerAnalogy:
-        'If `A = 0`, `B = 1`, and `C = 01`, then receiving `"01"` is ambiguous: did the sender mean `"AB"` or `"C"`? That code is NOT uniquely decodable! Prefix codes prevent this by ensuring no codeword is the start of another.',
+        'Suppose `A = 0`, `B = 1`, and `C = 01`. If you receive the bits `"01"`, you cannot tell whether the sender transmitted `"AB"` or `"C"`. A prefix code forbids any codeword from being the starting pattern of another codeword, eliminating such confusion completely.',
     },
     definitions: [
       {
         term: 'Uniquely Decodable Code (UDC)',
         definition:
-          'A code in which every finite concatenated sequence of codewords corresponds to at most one unique sequence of source symbols (no two distinct symbol sequences produce the same encoded bit string).',
-        keywords: ['unique symbol sequence', 'no ambiguity', 'concatenated codewords'],
+          'A variable-length code is uniquely decodable if every finite concatenated sequence of its codewords corresponds to at most one unique sequence of source symbols. In other words, no two distinct source messages can ever encode into the exact same binary bit string.',
+        keywords: ['unique sequence', 'no ambiguity', 'concatenated codewords', 'invertible'],
       },
       {
         term: 'Prefix Code (Instantaneous Code)',
         definition:
-          'A code in which no codeword is a prefix (initial substring) of any other codeword. Every codeword sits strictly at a leaf of the binary code tree, enabling instant decoding without lookahead.',
-        keywords: ['no codeword is a prefix', 'leaf node', 'instantaneous decoding'],
+          'A prefix code is a uniquely decodable code in which no codeword is a prefix (initial segment) of any other codeword in the set. Geometrically, every codeword resides strictly at a leaf node of a binary code tree, allowing the decoder to recognize each symbol instantaneously without looking ahead at future bits.',
+        keywords: ['no codeword is prefix', 'leaf node', 'instantaneous decoding', 'zero lookahead'],
       },
       {
         term: 'Dangling Suffix',
         definition:
-          'When codeword $c_i$ is a prefix of codeword $c_j$ ($c_j = c_i s$), the remaining tail $s$ is called a dangling suffix used in the Sardinas–Patterson test for unique decodability.',
-        keywords: ['tail s', 'Sardinas-Patterson', 'ambiguity check'],
+          'Whenever one codeword $c_i$ is a proper prefix of a longer codeword $c_j$ such that $c_j = c_i s$, the remaining non-empty trailing bit string $s$ is called a dangling suffix. Tracking dangling suffixes across iterations forms the basis of the Sardinas–Patterson test for unique decodability.',
+        keywords: ['trailing bits', 'Sardinas-Patterson', 'prefix overlap', 'ambiguity check'],
+      },
+      {
+        term: 'Kraft–McMillan Inequality',
+        definition:
+          'The Kraft–McMillan inequality states that the codeword lengths $l_1, l_2, \\dots, l_M$ of any binary uniquely decodable code (and any prefix code) must satisfy $\\sum_{i=1}^M 2^{-l_i} \\le 1$. Conversely, given any set of integer lengths satisfying this inequality, at least one binary prefix code with those exact lengths can always be constructed.',
+        keywords: ['codeword lengths', 'necessary condition', 'prefix existence', 'Kraft sum <= 1'],
       },
     ],
     theory: [
       {
-        heading: 'Relationship Between All Codes, UDC, and Prefix Codes',
-        bullets: [
-          '**Hierarchy:** $\\text{Prefix Codes} \\subset \\text{Uniquely Decodable Codes} \\subset \\text{All Binary Codes}$.',
-          '**Every Prefix Code is UDC:** Since no codeword starts another, the decoder reads bits left-to-right and stops as soon as a leaf is reached.',
-          '**Not Every UDC is Prefix:** For example, `{0, 01, 011}` is NOT prefix (0 is prefix of 01), yet it IS uniquely decodable (a `0` marks the start of the next codeword, though lookahead is required!).',
-          '**Kraft–McMillan Inequality:** Necessary condition for any binary UDC (and sufficient to build a prefix code with the same lengths): $\\sum_{i=1}^M 2^{-l_i} \\le 1$. Note that satisfying Kraft does NOT automatically guarantee a given specific assignment is UDC—Sardinas–Patterson must check the actual bit patterns!',
+        heading: 'Hierarchy: Prefix Codes, Uniquely Decodable Codes, and General Codes',
+        paragraphs: [
+          'Every binary prefix code is automatically uniquely decodable, because as bits arrive left to right, the decoder follows a binary tree from the root and hits a valid codeword leaf before encountering any other codeword. Once at a leaf, it emits that symbol immediately and resets to the root with zero lookahead.',
+          'However, the reverse is not always true: a code can be uniquely decodable without being a prefix code. For example, `{0, 01, 011}` violates the prefix property because `0` is a prefix of `01` and `011`. Yet it is still uniquely decodable because `0` always marks the start of a new codeword (acting like a comma). To decode `"010"`, the decoder must look ahead to see the next `0` before knowing that the first codeword was `01` rather than `0`, introducing decoding delay.',
+          'It is also important not to confuse the Kraft–McMillan inequality with a sufficient test for a given bit assignment. Satisfying $\\sum 2^{-l_i} \\le 1$ only verifies that the lengths are valid; it does not prove that a specific set of bit strings like `{0, 01, 11, 111}` is uniquely decodable. Only the Sardinas–Patterson algorithm decides unique decodability definitively.',
         ],
-      },
-      {
-        heading: 'Comparison: Prefix Code vs. Non-Prefix UDC',
         table: {
-          headers: ['Property', 'Prefix Code', 'Non-Prefix UDC (e.g., suffix code)'],
+          headers: ['Property', 'Prefix (Instantaneous) Code', 'Non-Prefix UDC (e.g., Suffix Code)'],
           rows: [
-            ['Prefix Property', 'Strictly satisfied (leaf-only tree)', 'Violated (some codeword is prefix of another)'],
-            ['Decoding Delay', 'Zero delay (instantaneous)', 'Requires lookahead / buffering until end of sequence'],
-            ['Unique Decodability', 'Always UDC', 'UDC only if Sardinas–Patterson finds no codeword dangling suffix'],
-            ['Efficiency', 'Achieves exact same optimal length bounds as any UDC (McMillan theorem)', 'No shorter average length possible than prefix code'],
+            ['Prefix Condition', 'Strictly satisfied; codewords occupy leaves only', 'Violated; at least one codeword starts another'],
+            ['Decoding Delay', 'Zero delay (instantaneous symbol recognition)', 'Requires lookahead until a separating bit or EOF'],
+            ['Unique Decodability', 'Guaranteed for every finite or infinite string', 'Guaranteed only if Sardinas–Patterson finds no collision'],
+            ['Average Length Bound', 'Achieves same minimum $\\bar{L}$ as any UDC (McMillan)', 'Offers no length advantage over an equivalent prefix code'],
           ],
         },
       },
@@ -428,40 +512,40 @@ export const TOPICS_PART_1: Topic[] = [
         latex: '\\sum_{i=1}^{M} 2^{-l_i} \\le 1',
         variables: [
           { symbol: 'M', meaning: 'Number of codewords in the binary code' },
-          { symbol: 'l_i', meaning: 'Bit length of the $i$-th codeword' },
+          { symbol: 'l_i', meaning: 'Length in bits of the $i$-th codeword' },
         ],
         meaning:
-          'Every binary UDC (and prefix code) must have codeword lengths satisfying this sum $\\le 1$.',
+          'Necessary condition for any binary UDC and sufficient condition for the existence of a prefix code with lengths $l_1, \\dots, l_M$.',
       },
     ],
     algorithm: {
       name: 'Sardinas–Patterson Algorithm (Test for Unique Decodability)',
-      input: 'A set of binary codewords $C = \\{c_1, c_2, \\dots, c_M\\}$.',
-      output: 'Decision: "Uniquely Decodable" or "Not Uniquely Decodable" (with an ambiguous bitstring witness).',
+      input: 'A finite set of binary codewords $C = \\{c_1, c_2, \\dots, c_M\\}$.',
+      output: 'Determination of whether $C$ is a Prefix Code, a non-prefix UDC, or Not Uniquely Decodable.',
       steps: [
-        { text: 'Check prefix property first: if no codeword is a prefix of another, immediately conclude Prefix AND UDC.', examImportant: true },
-        { text: 'Build $S_1$: for every pair $(c_i, c_j) \\in C$ where $c_i$ is a proper prefix of $c_j$ ($c_j = c_i s$), add dangling suffix $s$ to $S_1$.', examImportant: true },
-        { text: 'Repeat for $k = 1, 2, \\dots$: compare every suffix $d \\in S_k$ with every codeword $c \\in C$. If $c = d s$ add $s$ to $S_{k+1}$; if $d = c s$ add $s$ to $S_{k+1}$.', examImportant: true },
-        { text: 'If at any step $S_k \\cap C \\ne \\emptyset$ (or empty string $\\varepsilon$ forms, i.e., $d = c$), STOP: the code is NOT uniquely decodable.', examImportant: true },
-        { text: 'If $S_k = \\emptyset$ or $S_k$ repeats a previously computed set $S_j$ ($j < k$) without intersecting $C$, STOP: the code IS uniquely decodable.', examImportant: true },
+        { text: 'Check the prefix property first: if no codeword is a prefix of any other codeword, $C$ is immediately both a Prefix Code and Uniquely Decodable.', examImportant: true },
+        { text: 'Construct the initial dangling-suffix set $S_1$: for every pair $(c_i, c_j) \\in C$ where $c_i$ is a proper prefix of $c_j$ ($c_j = c_i s$), insert the remaining suffix $s$ into $S_1$.', examImportant: true },
+        { text: 'Iteratively generate $S_{k+1}$ for $k = 1, 2, \\dots$: compare each dangling suffix $d \\in S_k$ with every codeword $c \\in C$. If $c = d s$, add $s$ to $S_{k+1}$; if $d = c s$, add $s$ to $S_{k+1}$; if $c = d$, add the empty string $\\varepsilon$.', examImportant: true },
+        { text: 'Check for failure at each step: if $S_k$ contains any original codeword from $C$ ($S_k \\cap C \\ne \\emptyset$) or contains $\\varepsilon$, halt and conclude the code is NOT uniquely decodable.', examImportant: true },
+        { text: 'Check for termination: if $S_k = \\emptyset$ or $S_k$ repeats an earlier set $S_j$ ($j < k$) without ever intersecting $C$, halt and conclude the code IS uniquely decodable.', examImportant: true },
       ],
       workedExample: {
-        title: 'Check {0, 11, 101, 1110} (GTU Winter 2024 Q.2(c)-(5))',
+        title: 'Verify C = {0, 11, 101, 1110} (GTU Winter 2024 Q.2(c)-(5))',
         steps: [
-          'Prefix check: `11` is a prefix of `1110` $\\implies$ NOT a Prefix code.',
-          '$S_1 = \\{10\\}$ (since `1110` = `11` + `10`).',
-          '$S_2$: Compare `10` with `101` $\\implies S_2 = \\{1\\}$.',
-          '$S_3$: Compare `1` with `11`, `101`, `1110` $\\implies S_3 = \\{1, 01, 110\\}$.',
-          '$S_4$: Compare `01` with `0` $\\implies$ dangling `1`; compare `110` with `11` $\\implies$ dangling `0`. So $0 \\in S_4 \\cap C$!',
-          'Ambiguous sequence check: `11` + `101` + `11` + `0` = `11101110` = `1110` + `1110`.',
+          'Prefix check: `11` is a prefix of `1110`, so $C$ is NOT a Prefix code.',
+          'Compute $S_1$: `1110` = `11` + `10`, giving $S_1 = \\{10\\}$.',
+          'Compute $S_2$: Compare `10` in $S_1$ with `101` in $C$ (`101` = `10` + `1`), giving $S_2 = \\{1\\}$.',
+          'Compute $S_3$: Compare `1` in $S_2$ with `11`, `101`, `1110` in $C$, giving $S_3 = \\{1, 01, 110\\}$.',
+          'Compute $S_4$: Comparing `01` with `0` gives dangling suffix `1`; comparing `110` with `11` gives `0`; comparing `1` gives `{1, 01, 110}`. Thus $S_4 = \\{0, 1, 01, 110\\}$.',
+          'Since `0` belongs to both $S_4$ and $C$ ($S_4 \\cap C \\ne \\emptyset$), stop immediately. Ambiguity witness: `11 + 101 + 11 + 0 = 1110 + 1110 = 11101110`.',
         ],
-        result: 'Neither Prefix nor Uniquely Decodable.',
+        result: 'The code `{0, 11, 101, 1110}` is neither a Prefix code nor Uniquely Decodable.',
       },
     },
     quickRevisionNotes: [
-      'Prefix $\\implies$ UDC always. Non-prefix does NOT automatically mean non-UDC—you MUST run Sardinas–Patterson!',
-      'In 2024 Q.2(c): (3) `{1,01,001,0001}` and (4) `{11,010,101,0110}` are BOTH Prefix & UDC; (1), (2), (5) are neither.',
-      'In 2025 Q.2(b): only (c) `{0, 10, 110, 111}` is UDC (and Prefix); (a), (b), (d) are NOT UDC.',
+      'Every Prefix Code is Uniquely Decodable, but a non-prefix code may still be UDC—always run Sardinas–Patterson before concluding.',
+      'Checking Kraft sum $\\le 1$ is necessary for UDC, not sufficient to prove a given codeword set is UDC.',
+      'In GTU questions, always construct $S_1, S_2, \\dots$ explicitly and provide an ambiguous binary sequence whenever a code fails.',
     ],
   },
 
@@ -478,98 +562,126 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Huffman & Minimum-Variance Tree Builder',
     introduction: {
       whatItIs:
-        'Huffman coding (David Huffman, 1952) is an optimal prefix-free variable-length entropy coding algorithm that assigns shorter binary codes to frequent symbols and longer codes to rare symbols.',
+        'Huffman coding, invented by David A. Huffman in 1952, is an optimal variable-length prefix coding algorithm that builds a binary tree bottom-up so that frequent symbols receive short bit sequences and rare symbols receive longer ones.',
       purpose:
-        'It constructs the minimum expected-length prefix code for a known discrete probability distribution.',
+        'For any discrete memoryless source with known symbol probabilities, Huffman coding constructs a prefix-free code that achieves the smallest possible expected codeword length among all symbol-by-symbol prefix codes.',
       whyInCompression:
-        'Fixed-length codes (like 8-bit ASCII) waste bits on common characters like `e` or `space`. Huffman coding eliminates this redundancy cleanly and achieves average length within 1 bit of Shannon entropy.',
+        'Fixed-length representations like 8-bit ASCII allocate the same number of bits to common spaces or vowels as to rare punctuation. Huffman coding eliminates this coding redundancy cleanly and forms the entropy-coding stage of ZIP, PNG, JPEG, and MP3.',
       beginnerAnalogy:
-        'In Morse code, the very common letter `E` gets a single dot (`.`), while rare `Q` gets `--.-`. Huffman coding builds this assignment mathematically so no symbol’s code is a prefix of another.',
+        'In Morse code, the very common letter `E` is represented by a single dot, whereas rare `Q` takes four signals. Huffman coding formalizes this idea mathematically so that no codeword is ever a prefix of another.',
     },
     definitions: [
       {
         term: 'Huffman Code',
         definition:
-          'A greedy, bottom-up optimal variable-length prefix code constructed by repeatedly merging the two lowest-probability symbols/nodes into a binary tree until a single root remains.',
+          'A Huffman code is an optimal, variable-length prefix-free source code constructed by a greedy bottom-up procedure that repeatedly combines the two symbols or intermediate nodes having the lowest probabilities into a parent node until a single root tree is formed. It achieves minimum expected codeword length $\\bar{L}$ satisfying $H(S) \\le \\bar{L} < H(S) + 1$.',
         keywords: ['optimal prefix code', 'bottom-up', 'lowest probability', 'binary tree'],
       },
       {
         term: 'Minimum Variance Huffman Code',
         definition:
-          'Among multiple valid Huffman trees that yield the exact same minimum average codeword length, the tree that minimizes the variance of codeword lengths ($\\sigma^2$) by placing newly merged composite nodes as high as possible in the sorted probability list during tie-breaking.',
+          'A minimum variance Huffman code is a specific valid Huffman tree chosen during probability tie-breaking that achieves the smallest variance $\\sigma^2$ in codeword lengths while keeping the minimum expected length $\\bar{L}$ unchanged. It is obtained by consistently placing a newly merged composite node as high as possible in the sorted list whenever its probability equals that of existing nodes.',
         keywords: ['minimum variance', 'tie-breaking', 'merged node highest', 'uniform lengths'],
+      },
+      {
+        term: 'Codeword Length Variance ($\\sigma^2$)',
+        definition:
+          'Codeword length variance measures how widely individual codeword bit lengths deviate around the expected codeword length $\\bar{L}$, computed as $\\sigma^2 = \\sum p_i (l_i - \\bar{L})^2$. Keeping variance small stabilizes output bit rates and prevents buffer overflow or underflow in fixed-rate communication links.',
+        keywords: ['length spread', 'buffer stability', 'fixed-rate channel', 'expected length'],
       },
     ],
     theory: [
       {
-        heading: 'Properties of Optimal Prefix (Huffman) Codes',
+        heading: 'Core Idea and Properties of Optimal Huffman Codes',
+        paragraphs: [
+          'Suppose we want to encode an alphabet of $M$ symbols with known probabilities $p_1 \\ge p_2 \\ge \\dots \\ge p_M$ into a prefix-free binary code that minimizes the average number of bits per symbol. David Huffman proved that an optimal prefix tree must always satisfy two structural properties: first, symbols with higher probabilities never have longer codewords than symbols with lower probabilities; second, the two least probable symbols must sit as sibling leaves at the deepest level of the tree, having equal length and differing only in their final bit.',
+          'Using these two properties recursively leads directly to Huffman’s greedy bottom-up algorithm. First, the algorithm sorts all symbols in descending order of probability. Next, it identifies the two nodes with the lowest probabilities and combines them into a single composite parent node whose probability equals their sum. This process is repeated until only one node remains, which becomes the root of the Huffman tree. Finally, tracing branch labels (`0` and `1`) from the root to each leaf assigns every symbol its unique prefix-free codeword.',
+        ],
         bullets: [
-          'The two least probable symbols have the **same maximum codeword length** and differ only in their **last bit** (sibling leaves at maximum depth).',
-          'Symbols with higher probability always have codewords **shorter than or equal to** symbols with lower probability: $P(a_i) > P(a_j) \\implies l_i \\le l_j$.',
-          'For a source with $M$ symbols, the complete Huffman tree has $M$ leaves and $M-1$ internal nodes (no node has only 1 child).',
+          'Two Least Probable Siblings: The two symbols with the smallest probabilities always share the longest codeword length and differ only in the last bit.',
+          'Monotonic Length Ordering: If $P(a_i) > P(a_j)$, then optimal codeword lengths satisfy $l_i \\le l_j$.',
+          'Full Binary Tree Structure: For $M$ source symbols, a Huffman tree has exactly $M$ leaf nodes and $M - 1$ internal nodes, with no internal node having only a single child.',
+          'Optimality Bound: For any symbol-by-symbol prefix code, Huffman achieves the minimum average length $\\bar{L}$ within $H(S) \\le \\bar{L} < H(S) + p_{\\max} + 0.086$.',
         ],
       },
       {
-        heading: 'Why Minimum Variance Matters',
+        heading: 'Minimum Variance Tie-Breaking and Why It Matters',
+        paragraphs: [
+          'During tree construction, a newly combined parent node often has the exact same probability as one or more unmerged symbols in the list. Placing the combined node at the bottom of the tied group versus placing it at the top leads to two different valid Huffman trees. Both trees achieve the exact same minimum average codeword length $\\bar{L}$, yet their individual codeword lengths differ significantly.',
+          'If we place the merged composite node as high as possible above equal-weight nodes, the older unmerged nodes are merged earlier and the composite subtree stops growing deeper. As a result, the lengths of all codewords cluster tightly around the mean $\\bar{L}$, producing a Minimum Variance Huffman code. On a communication channel transmitting data at a constant rate, small length variance reduces sudden bursts of long codewords and prevents hardware buffer overflow or underflow.',
+        ],
+        table: {
+          headers: ['Tie-Breaking Rule (for p = [0.35, 0.20, 0.15, 0.15, 0.10, 0.05])', 'Resulting Lengths', 'Expected Length $\\bar{L}$', 'Length Variance $\\sigma^2$'],
+          rows: [
+            ['Minimum Variance (Place merged node highest)', '$[2, 2, 3, 3, 3, 3]$', '$2.45$ bits/symbol', '$0.2475$'],
+            ['Standard (Keep merged node lowest)', '$[1, 3, 3, 3, 4, 4]$', '$2.45$ bits/symbol', '$1.2475$'],
+          ],
+        },
+      },
+      {
+        heading: 'Limitations of Static Huffman Coding',
+        paragraphs: [
+          'Despite being optimal for single-symbol prefix coding, static Huffman coding has two well-known practical limitations:',
+        ],
         bullets: [
-          'When a merged node’s probability ties with another symbol, placing the **combined node as high as possible** (above single symbols of equal weight) prevents the merged subtree from growing deeper.',
-          'Both trees achieve the same minimum average length $\\bar{L}$, but the Minimum Variance Huffman tree produces narrower variation in codeword lengths—preventing buffer overflow/underflow in fixed-rate communication channels.',
+          'Two-Pass Overhead: Static Huffman requires knowing symbol probabilities in advance, forcing either two passes over the file plus transmitting the code table header, or relying on a fixed pre-trained table.',
+          'One-Bit-Per-Symbol Floor: Every symbol must receive at least $1$ bit. If a binary source has $P(0) = 0.95$ and $P(1) = 0.05$ ($H = 0.286$ bits), single-symbol Huffman still uses $1.0$ bit/symbol unless symbols are grouped into blocks or Arithmetic coding is used.',
         ],
       },
     ],
     formulas: [
       {
-        name: 'Expected Code Length, Entropy & Variance',
+        name: 'Expected Code Length, Efficiency & Codeword Length Variance',
         latex: '\\bar{L} = \\sum_{i=1}^{M} p_i l_i, \\qquad \\eta = \\frac{H(S)}{\\bar{L}} \\times 100\\%, \\qquad \\sigma^2 = \\sum_{i=1}^{M} p_i (l_i - \\bar{L})^2',
         variables: [
           { symbol: 'p_i', meaning: 'Probability of the $i$-th symbol' },
-          { symbol: 'l_i', meaning: 'Bit length of the Huffman codeword for symbol $i$' },
-          { symbol: '\\bar{L}', meaning: 'Expected (average) codeword length in bits/symbol' },
-          { symbol: '\\eta', meaning: 'Coding efficiency (closer to 100% is better)' },
-          { symbol: '\\sigma^2', meaning: 'Variance of codeword lengths' },
+          { symbol: 'l_i', meaning: 'Bit length of the assigned Huffman codeword' },
+          { symbol: '\\bar{L}', meaning: 'Expected (average) codeword length in bits per symbol' },
+          { symbol: '\\eta', meaning: 'Coding efficiency percentage' },
+          { symbol: '\\sigma^2', meaning: 'Variance of codeword lengths around $\\bar{L}$' },
         ],
         meaning:
-          'Evaluates how closely the Huffman code approaches Shannon entropy $H(S)$ and how tightly lengths cluster around $\\bar{L}$.',
+          'Measures how closely the Huffman code approaches Shannon entropy and how uniformly codeword lengths are distributed.',
         example: {
-          problem: 'Six-symbol source: $p = [0.35, 0.20, 0.15, 0.15, 0.10, 0.05]$ (GTU Winter 2025 Q.1(c)).',
+          problem: 'Compute entropy, minimum-variance Huffman codes, and expected length for $p = [0.35, 0.20, 0.15, 0.15, 0.10, 0.05]$ (GTU Winter 2025 Q.1(c)).',
           steps: [
-            '$H(S) = -(0.35\\log_2 0.35 + 0.20\\log_2 0.20 + 2\\times 0.15\\log_2 0.15 + 0.10\\log_2 0.10 + 0.05\\log_2 0.05) = 2.3639$ bits/symbol.',
-            'Minimum-variance merge gives lengths: $l(a_1)=2, l(a_2)=2, l(a_3)=3, l(a_4)=3, l(a_5)=3, l(a_6)=3$ (codes: `00, 10, 011, 010, 110, 111`).',
-            '$\\bar{L} = 0.35(2) + 0.20(2) + (0.15+0.15+0.10+0.05)(3) = 0.70 + 0.40 + 1.35 = 2.45$ bits/symbol.',
-            'Redundancy $= 2.45 - 2.3639 = 0.0861$ bits/symbol; Efficiency $\\eta = 2.3639 / 2.45 = 96.48\\%$.',
+            'Source entropy: $H(S) = -(0.35\\log_2 0.35 + 0.20\\log_2 0.20 + 2\\times 0.15\\log_2 0.15 + 0.10\\log_2 0.10 + 0.05\\log_2 0.05) = 0.5301 + 0.4644 + 0.4105 + 0.4105 + 0.3322 + 0.2161 = 2.3639$ bits/symbol.',
+            'Minimum-variance merges yield lengths $[2, 2, 3, 3, 3, 3]$ (for example, $a_1$: `00`, $a_2$: `10`, $a_3$: `011`, $a_4$: `010`, $a_5$: `110`, $a_6$: `111`).',
+            'Expected length: $\\bar{L} = 0.35(2) + 0.20(2) + 0.15(3) + 0.15(3) + 0.10(3) + 0.05(3) = 0.70 + 0.40 + 1.35 = 2.45$ bits/symbol.',
+            'Redundancy $= 2.45 - 2.3639 = 0.0861$ bits/symbol; Efficiency $\\eta = (2.3639 / 2.45) \\times 100\\% = 96.48\\%$.',
           ],
-          result: '$H = 2.364$ bits/symbol, $\\bar{L} = 2.45$ bits/symbol.',
+          result: '$H(S) = 2.3639$ bits/symbol, $\\bar{L} = 2.45$ bits/symbol, efficiency $= 96.48\\%$.',
         },
       },
     ],
     algorithm: {
       name: 'Huffman & Minimum-Variance Construction Algorithm',
-      input: 'Alphabet $\\{a_1, \\dots, a_M\\}$ with probabilities $\\{p_1, \\dots, p_M\\}$.',
-      output: 'Binary prefix tree and optimal codeword assignment.',
+      input: 'Source alphabet $\\{a_1, \\dots, a_M\\}$ with probabilities $\\{p_1, \\dots, p_M\\}$.',
+      output: 'Optimal binary prefix tree and corresponding codeword table.',
       steps: [
-        { text: 'Sort all symbols in descending order of probability.', examImportant: true },
-        { text: 'Pick the two nodes with the smallest probabilities and merge them into a parent node with probability equal to their sum.', examImportant: true },
-        { text: 'Assign bit `0` to one branch (typically top/left) and bit `1` to the other branch (bottom/right).', examImportant: true },
-        { text: 'Reinsert the merged node into the sorted list. For **Minimum Variance Huffman codes**, place the merged node **above** any single nodes with the exact same probability.', examImportant: true },
-        { text: 'Repeat Steps 2–4 until only one root node (probability $= 1.0$) remains.', examImportant: true },
-        { text: 'Read each symbol’s codeword by tracing branch bits from the root down to its leaf.', examImportant: true },
+        { text: 'Arrange all $M$ source symbols as leaf nodes sorted in descending order of probability.', examImportant: true },
+        { text: 'Select the two nodes having the smallest probabilities and merge them into a new parent node whose probability is equal to their sum.', examImportant: true },
+        { text: 'Label the two branches connecting the parent to its children with `0` (upper/left branch) and `1` (lower/right branch).', examImportant: true },
+        { text: 'Reinsert the newly formed composite node into the sorted probability list. To obtain a Minimum Variance Huffman code, place the composite node above any existing nodes having the same probability.', examImportant: true },
+        { text: 'Repeat Steps 2–4 until only a single root node with probability $1.0$ remains.', examImportant: true },
+        { text: 'Read each symbol’s unique binary codeword by tracing branch bits from the root down to its leaf.', examImportant: true },
       ],
       workedExample: {
         title: 'Minimum Variance Tie-Breaking on {a1:0.35, a2:0.20, a3:0.15, a4:0.15, a5:0.10, a6:0.05}',
         steps: [
-          'Merge $a_5(0.10)$ & $a_6(0.05) \\rightarrow N_1(0.15)$.',
-          'Tie at $0.15$ among $a_3, a_4, N_1$: Minimum-variance places $N_1$ highest, so $a_3(0.15)$ & $a_4(0.15)$ merge first $\\rightarrow N_2(0.30)$.',
-          'Next smallest are $a_2(0.20)$ & $N_1(0.15) \\rightarrow N_3(0.35)$.',
-          'Tie at $0.35$ between $a_1(0.35)$ and $N_3(0.35)$: place $N_3$ above $a_1$, merge bottom two $a_1(0.35)$ & $N_2(0.30) \\rightarrow N_4(0.65)$, then merge $N_4(0.65)$ & $N_3(0.35) \\rightarrow 1.00$ (giving lengths $[2,2,3,3,3,3]$!).',
-          'Check variance: lengths $[2,2,3,3,3,3]$ has $\\sigma^2 = 0.2475$, whereas non-min-variance $[1,3,3,4,4,4]$ has $\\bar{L}=2.45$ too but much larger $\\sigma^2 = 1.6475$!',
+          'Step 1: Combine the two smallest symbols $a_5(0.10)$ and $a_6(0.05)$ to form $N_1(0.15)$.',
+          'Step 2: Three nodes now share probability $0.15$: $N_1, a_3, a_4$. Placing $N_1$ at the top of the $0.15$ tie puts $a_3(0.15)$ and $a_4(0.15)$ at the bottom, so they merge next into $N_2(0.30)$.',
+          'Step 3: Remaining list in descending order is $[a_1(0.35), N_2(0.30), a_2(0.20), N_1(0.15)]$. Merge the bottom two: $a_2(0.20)$ and $N_1(0.15)$ into $N_3(0.35)$.',
+          'Step 4: Now $N_3(0.35)$ ties with $a_1(0.35)$. Placing merged node $N_3$ above $a_1$ yields $[N_3(0.35), a_1(0.35), N_2(0.30)]$. Merge $a_1(0.35)$ and $N_2(0.30)$ into $N_4(0.65)$.',
+          'Step 5: Finally, merge $N_4(0.65)$ (left, `0`) and $N_3(0.35)$ (right, `1`) into Root($1.00$). The resulting lengths are $[2, 2, 3, 3, 3, 3]$ with $\\sigma^2 = 0.2475$, compared to $[1, 3, 3, 3, 4, 4]$ with $\\sigma^2 = 1.2475$ when merged nodes stay lowest.',
         ],
-        result: 'Min-variance code lengths $[2, 2, 3, 3, 3, 3]$, $\\bar{L} = 2.45$, $\\sigma^2 = 0.2475$.',
+        result: 'Minimum-variance code lengths $[2, 2, 3, 3, 3, 3]$, $\\bar{L} = 2.45$, $\\sigma^2 = 0.2475$.',
       },
     },
     quickRevisionNotes: [
-      'Huffman is optimal symbol-by-symbol prefix coding: $H(S) \\le \\bar{L} < H(S) + 1$.',
-      'Minimum variance rule: always move a newly merged node as HIGH as possible when ties occur!',
-      'Limitation: requires two passes (or prior probability table) and cannot assign less than 1 bit per symbol.',
+      'Huffman coding produces the optimal symbol-by-symbol prefix code satisfying $H(S) \\le \\bar{L} < H(S) + 1$.',
+      'Minimum variance rule: whenever a merged node ties in probability with other nodes, move the merged node as high as possible in the list.',
+      'Static Huffman requires prior probabilities (two passes or header overhead) and cannot assign fewer than $1$ bit per symbol.',
     ],
   },
   {
@@ -582,43 +694,54 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive FGK Adaptive Huffman Tree Animator ("aardvark")',
     introduction: {
       whatItIs:
-        'Adaptive (Dynamic) Huffman coding builds and dynamically updates the Huffman tree on-the-fly as each symbol arrives, requiring only a single pass over the data and no pre-transmitted probability table.',
+        'Adaptive (Dynamic) Huffman coding is a one-pass compression algorithm that constructs and continuously updates the Huffman tree on the fly as each symbol is read, eliminating the need to transmit a frequency table ahead of the data.',
       purpose:
-        'It makes Huffman compression usable for live streaming data, unknown probability distributions, or non-stationary files whose symbol frequencies change over time.',
+        'It makes Huffman coding practical for real-time data streams, unknown probability distributions, and files whose symbol frequencies shift from one section to another.',
       whyInCompression:
-        'Static Huffman needs two passes (count frequencies, send tree header, then encode). Adaptive Huffman starts with an empty tree containing only an NYT (Not Yet Transmitted) node and synchronizes encoder and decoder identically after every symbol.',
+        'Static Huffman coding requires two passes over the input and extra header bits for the code table. Adaptive Huffman begins with an empty tree containing only an NYT (Not Yet Transmitted) node and keeps encoder and decoder synchronized after every symbol.',
       beginnerAnalogy:
-        'Instead of surveying the whole classroom before seating students, Adaptive Huffman dynamically rearranges desks after every student walks through the door—putting frequent visitors closest to the exit!',
+        'Instead of taking a full attendance survey before assigning seats in a lecture hall, Adaptive Huffman dynamically swaps seats as students arrive—moving the students who show up most often into the front rows closest to the door.',
     },
     definitions: [
       {
+        term: 'Adaptive (Dynamic) Huffman Coding',
+        definition:
+          'Adaptive Huffman coding (developed by Faller, Gallager, and Knuth as the FGK algorithm, and later refined by Vitter) is a single-pass entropy coding scheme that updates its binary code tree dynamically after every symbol. Because both encoder and decoder apply identical update steps, no probability table needs to be transmitted.',
+        keywords: ['single pass', 'FGK algorithm', 'dynamic tree', 'no header overhead'],
+      },
+      {
         term: 'NYT (Not Yet Transmitted) Node',
         definition:
-          'A special zero-weight leaf node maintained in the Adaptive Huffman tree whose path code signals to the decoder that an unseen symbol is about to follow in raw fixed-length binary.',
+          'The NYT node is a special zero-weight leaf node maintained inside the Adaptive Huffman tree to represent all symbols that have not yet appeared in the input stream. Whenever an unseen symbol arrives, the encoder emits the current path to the NYT node followed by the symbol’s fixed-length initial binary code, then splits the NYT node to add the new symbol.',
         keywords: ['zero weight', 'unseen symbol', 'escape path', 'spawns two children'],
       },
       {
         term: 'Sibling Property',
         definition:
-          'A necessary and sufficient property of a Huffman tree: nodes can be numbered $1, 2, \\dots, 2n-1$ (root $= 2n-1$) in non-decreasing order of weights (each parent’s weight equals the sum of its children’s weights, and siblings occupy consecutive numbers).',
-        keywords: ['sibling property', 'node numbering', 'non-decreasing weights', 'optimality'],
+          'The Sibling Property is the necessary and sufficient condition for a weighted binary tree to be a valid Huffman tree. It states that all nodes in the tree can be numbered in ascending order $1, 2, \\dots, 2n-1$ (with the root at $2n-1$) such that node weights are non-decreasing and each pair of sibling nodes occupies consecutive numbers.',
+        keywords: ['sibling property', 'node numbering', 'non-decreasing weights', 'Huffman optimality'],
       },
     ],
     theory: [
       {
-        heading: 'Significance & Advantages Over Static Huffman',
+        heading: 'Significance Over Static Huffman Coding',
+        paragraphs: [
+          'Static Huffman coding faces a major limitation in communication systems: it must read the entire message twice—first to count symbol frequencies and build the tree, and second to encode the symbols—and must send the tree structure as side overhead. In live network links or huge files, buffering the entire message first is often impractical.',
+          'Adaptive Huffman coding removes this limitation by starting with no prior knowledge of symbol statistics. Both encoder and decoder initialize their trees with a single NYT node of weight $0$. After each symbol is transmitted and decoded, both sides run the exact same Update Procedure, ensuring their trees remain identical at all times while adapting smoothly to changing local statistics.',
+        ],
         bullets: [
-          '**Single-Pass Compression:** Processes streams in real time without reading the entire file first.',
-          '**Zero Header Overhead:** No frequency table needs to be stored or transmitted separately.',
-          '**Adapts to Local Statistics:** Adjusts dynamically as symbol frequencies shift in large mixed files.',
-          '**Disadvantage:** More complex per-symbol tree updates and higher sensitivity to bit errors (one flipped bit corrupts tree synchronization).',
+          'Single-Pass Streaming: Processes data immediately as it arrives without buffering the entire file.',
+          'Zero Header Overhead: Saves bandwidth on small or medium messages since no codebook table is transmitted.',
+          'Local Adaptability: Dynamically shortens codewords for symbols that become frequent in the current portion of a mixed file.',
+          'Limitation: Per-symbol tree swaps add computational overhead, and a single channel bit error can desynchronize the encoder and decoder trees.',
         ],
       },
       {
-        heading: 'Initial Fixed-Length Code for NYT Symbols',
-        bullets: [
-          'For an alphabet of size $m$, write $m = 2^e + r$ where $0 \\le r < 2^e$ (for $m=26$ lowercase letters: $26 = 2^4 + 10 \\implies e=4, r=10$).',
-          'For symbol index $k \\in \\{1, \\dots, m\\}$: if $1 \\le k \\le 2r$, emit $(e+1)$-bit binary representation of $k-1$; otherwise emit $e$-bit binary representation of $k-r-1$.',
+        heading: 'Working Principle: Encoding, Initial NYT Coding, and Update Procedure',
+        paragraphs: [
+          'For an alphabet of size $m$, each unseen symbol needs a compact initial binary code when it appears for the very first time. We decompose $m = 2^e + r$ with $0 \\le r < 2^e$. For the $26$ lowercase English letters, $26 = 2^4 + 10$, giving $e = 4$ and $r = 10$. For the $k$-th letter ($1 \\le k \\le m$), if $k \\le 2r$, it is transmitted using the $(e+1)$-bit binary representation of $k - 1$; otherwise it uses the $e$-bit binary representation of $k - r - 1$.',
+          'During encoding, if an incoming symbol is already in the tree, the encoder simply sends the binary path from the root to that symbol’s leaf. If the symbol is new, it sends the path from the root to the current NYT node followed by the symbol’s fixed initial code, and splits NYT into a new NYT left child (weight $0$) and the new symbol leaf on the right (weight $1$).',
+          'After encoding or splitting, the tree must be checked so the Sibling Property holds before incrementing node weights. Starting from the updated node and climbing toward the root, whenever a node is not the highest-numbered node in its equal-weight block (excluding its own parent), it swaps positions in the tree with that highest-numbered node while keeping node numbers fixed in place, and then increments its weight by $1$.',
         ],
       },
     ],
@@ -627,46 +750,47 @@ export const TOPICS_PART_1: Topic[] = [
         name: 'Adaptive NYT Fixed-Code Parameterization',
         latex: 'm = 2^e + r \\quad (0 \\le r < 2^e), \\qquad \\text{Code}(a_k) = \\begin{cases} \\text{bin}_{e+1}(k - 1), & 1 \\le k \\le 2r \\\\ \\text{bin}_{e}(k - r - 1), & k > 2r \\end{cases}',
         variables: [
-          { symbol: 'm', meaning: 'Total alphabet size (e.g., $26$ for English letters)' },
-          { symbol: 'e, r', meaning: 'Integer exponent and remainder so $m = 2^e + r$' },
-          { symbol: 'k', meaning: '1-based index of the unseen symbol' },
+          { symbol: 'm', meaning: 'Total number of symbols in the source alphabet (e.g., $26$ for English lowercase)' },
+          { symbol: 'e, r', meaning: 'Integer exponent and remainder satisfying $m = 2^e + r$' },
+          { symbol: 'k', meaning: '1-based index of the newly encountered symbol ($1 \\le k \\le m$)' },
         ],
         meaning:
-          'Assigns a compact fixed binary code to each symbol on its very first appearance following the NYT node path.',
+          'Assigns a unique prefix-free fixed-width binary code to each symbol on its very first occurrence right after the NYT path.',
       },
     ],
     algorithm: {
-      name: 'FGK (Faller–Gallager–Knuth) Encoding & Update Procedure',
-      input: 'Stream of symbols $x_1, x_2, \\dots$ over alphabet of size $m$.',
-      output: 'Encoded binary bitstream with dynamically synchronized tree.',
+      name: 'FGK (Faller–Gallager–Knuth) Encoding, Decoding & Update Procedure',
+      input: 'Stream of symbols $x_1, x_2, \\dots$ over an alphabet of size $m$.',
+      output: 'Adaptive binary bitstream (Encoder) or exact reconstructed symbol stream (Decoder).',
       steps: [
-        { text: 'Initialize tree with a single root node labeled `NYT` (weight $= 0$, node number $= 2m - 1$, e.g., $51$ for $m=26$).', examImportant: true },
-        { text: '**Encoding:** If symbol $x$ is already in the tree, emit the path bits from root to leaf $x$. If $x$ is NEW, emit the path bits to `NYT` followed by its fixed-length code.', examImportant: true },
-        { text: '**Update — New Symbol:** Split `NYT` into two children: left child = new `NYT` (number $-2$, weight $0$), right child = new symbol leaf (number $-1$, weight $1$). Old `NYT` becomes an internal node (weight $1$); move pointer to its parent.', examImportant: true },
-        { text: '**Update — Existing Symbol:** Set current node pointer to the symbol’s leaf.', examImportant: true },
-        { text: '**Block Swap Check:** While current node is not null: find the node with the **highest node number** having the **same weight** (excluding current node’s parent). If such a node exists and has a higher number, **swap** the two subtrees (keeping their node numbers fixed in place!).', examImportant: true },
-        { text: 'Increment the current node’s weight by $1$ and move up to its parent; repeat Step 5 until root is updated.', examImportant: true },
+        { text: 'Initialize the tree with a single root node labeled `NYT`, having weight $0$ and maximum node number $2m - 1$ (for example, $51$ when $m = 26$).', examImportant: true },
+        { text: 'Encoding: If incoming symbol $x$ is already in the tree, output the root-to-leaf path bits for $x$. If $x$ is new, output the root-to-NYT path bits (empty for the very first symbol) followed by the fixed-length initial code for $x$.', examImportant: true },
+        { text: 'Update for New Symbol: Split the current `NYT` node into two children—a new left `NYT` child (number $-2$, weight $0$) and a right leaf child for $x$ (number $-1$, weight $1$). Assign weight $1$ to the old `NYT` node (now internal) and set the current node pointer to its parent.', examImportant: true },
+        { text: 'Update for Existing Symbol: Set the current node pointer directly to the leaf node corresponding to $x$.', examImportant: true },
+        { text: 'Sibling-Property Swap Check: While the current node is not null, check if there is another node (other than its parent) with the exact same weight and a higher node number. If so, swap the two subtrees while keeping all node numbers fixed in place.', examImportant: true },
+        { text: 'Increment the current node’s weight by $1$, move the pointer to its parent, and repeat Step 5 until the root is updated.', examImportant: true },
+        { text: 'Decoding: Read bits from the root until reaching a leaf. If it is `NYT`, read the next $e$ bits (and $1$ more bit if the value is $< r$) to identify the new symbol; then run the exact same Update Procedure.', examImportant: true },
       ],
       workedExample: {
         title: 'FGK Trace on "a a r d v a r k" (GTU Winter 2024 Q.2 OR(c))',
         steps: [
-          'Start: `NYT(51:0)`.',
-          '1. `a` (new): emit `00000` (5-bit index 0). Tree: `51:1 [L=NYT(49:0), R=a(50:1)]`.',
-          '2. `a` (existing): emit `1`. Weight of `a(50)` becomes $2$, root `51` becomes $2$.',
-          '3. `r` (new, $k=18 \\implies 10001$): emit `0` + `10001`. `NYT(49)` spawns `NYT(47:0)` & `r(48:1)`.',
-          '4. `d` (new, $k=4 \\implies 00011$): emit `00` + `00011`. `NYT(47)` spawns `NYT(45:0)` & `d(46:1)`.',
-          '5. `v` (new, $k=22 > 20 \\implies 4$-bit `1011`): emit `000` + `1011`. During update, `47(w=1)` swaps with `48(r,w=1)`, then `49(w=2)` swaps with `50(a,w=2)`, leaving `a(49:2)` on left and `50:3` subtree on right!',
-          '6. `a` (existing): emit `0`. Weight `a(49)` becomes $3$.',
-          '7. `r` (existing): emit `10`. Weight `r(47)` becomes $2$.',
-          '8. `k` (new, $k=11 \\implies 01010$): emit `1100` + `01010`. `NYT(43)` spawns `NYT(41:0)` & `k(42:1)`, and `45(w=1)` swaps with `46(d,w=1)`.',
+          'Setup ($m=26, e=4, r=10$): Root `NYT` starts at `#51`, weight $0$. For $k \\le 20$, use 5-bit `bin(k-1)`; for $k > 20$, use 4-bit `bin(k-11)`.',
+          '1. `a` ($k=1$, new): Emit `00000`. Split `#51` into `#49(NYT:0)` and `#50(a:1)`; `#51` gets weight $1$.',
+          '2. `a` (existing): Emit `1`. Increment `#50(a)` to $2$ and `#51` to $2$ (no swap needed).',
+          '3. `r` ($k=18$, new -> `10001`): Emit NYT path `0` + `10001`. Split `#49` into `#47(NYT:0)` and `#48(r:1)`; `#49` becomes $1$, `#51` becomes $3$.',
+          '4. `d` ($k=4$, new -> `00011`): Emit NYT path `00` + `00011`. Split `#47` into `#45(NYT:0)` and `#46(d:1)`; `#47` becomes $1$, `#49` becomes $2$, `#51` becomes $4$.',
+          '5. `v` ($k=22 > 20$, new -> 4-bit `1011`): Emit NYT path `000` + `1011`. Split `#45` into `#43(NYT:0)` and `#44(v:1)`; `#45` becomes $1$. Climbing to `#47(w=1)`: swaps with `#48(r, w=1)`, then `#47` (now `#48`) increments to $2$. Climbing to `#49(w=2)`: swaps with `#50(a, w=2)`, placing `a` at `#49(w=2)` on the left and the remaining subtree at `#50(w=3)` on the right; `#51` becomes $5$.',
+          '6. `a` (existing): Emit `0`. Increment `#49(a)` to $3$ and `#51` to $6$.',
+          '7. `r` (existing): Emit `10`. Increment `#47(r)` to $2$, `#50` to $4$, and `#51` to $7$.',
+          '8. `k` ($k=11$, new -> `01010`): Emit NYT path `1100` + `01010`. Split `#43` into `#41(NYT:0)` and `#42(k:1)`. Climbing to `#45(w=1)`: swaps with `#46(d, w=1)`, updating ancestors to `#46:2`, `#48:3`, `#50:5`, `#51:8`.',
         ],
-        result: 'Full encoded stream: `00000 1 010001 0000011 0001011 0 10 110001010` (39 bits vs 64 bits uncompressed 8-bit ASCII!).',
+        result: 'Complete bitstream: `00000 1 010001 0000011 0001011 0 10 110001010` ($39$ bits vs. $64$ bits for 8-bit ASCII).',
       },
     },
     quickRevisionNotes: [
-      'Encoder and decoder run the exact same Update Procedure after every symbol, keeping trees synchronized.',
-      'Always preserve node numbers in place when swapping subtrees (only the subtree contents/pointers swap).',
-      'Watch `"aardvark"` step 5 (`v`): two swaps occur (`47 <-> 48` and `49 <-> 50`)—use our interactive animator below to inspect every swap!',
+      'Encoder and decoder execute the exact same Update Procedure after every symbol, keeping both trees synchronized without headers.',
+      'During a block swap, subtree contents move while node numbers stay fixed in place.',
+      'In `"aardvark"`, the key swap step occurs on `v` (`#47` swaps with `#48`, then `#49` swaps with `#50`) and on `k` (`#45` swaps with `#46`).',
     ],
   },
   {
@@ -679,85 +803,97 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Golomb & Truncated Binary Code Generator',
     introduction: {
       whatItIs:
-        'Golomb coding (Solomon Golomb, 1966) is an optimal prefix-free coding family designed specifically for non-negative integers ($n = 0, 1, 2, \\dots$) that follow a geometric probability distribution.',
+        'Golomb coding, introduced by Solomon W. Golomb in 1966, is an optimal prefix-free variable-length code family designed specifically for non-negative integers ($n = 0, 1, 2, \\dots$) that follow a geometric probability distribution.',
       purpose:
-        'Instead of building huge Huffman trees for unbounded integers (such as run lengths or pixel prediction residuals), Golomb coding computes each integer’s codeword mathematically on the fly using a single tuning parameter $m$.',
+        'Rather than constructing and storing a huge Huffman tree for unbounded integers such as run lengths or pixel prediction errors, Golomb coding computes a unique prefix codeword mathematically on the fly using a single integer parameter $m$.',
       whyInCompression:
-        'Small values are far more common than large ones in prediction residuals and run lengths. Golomb coding uses almost no memory and is optimal for geometric sources.',
+        'Prediction residuals and run lengths strongly favor small non-negative integers near zero. Golomb coding requires virtually zero memory and achieves optimal prefix-code efficiency for geometric sources.',
       beginnerAnalogy:
-        'To write a number like `13` in groups of `9`, you tell the reader "1 full bucket of 9, plus remainder 4". You count the buckets with tallies (`10`) and write the small remainder in compact binary!',
+        'To describe a number like `13` in buckets of size `9`, you simply state "1 full bucket of 9, plus remainder 4". You tally the full buckets with simple strokes (`10`) and write the small remainder cleanly in compact binary.',
     },
     definitions: [
       {
         term: 'Golomb Code ($G_m(n)$)',
         definition:
-          'A parameterized prefix-free variable-length code for non-negative integer $n$ using positive integer parameter $m$, splitting $n$ into quotient $q = \\lfloor n/m \\rfloor$ (coded in unary) and remainder $r = n \\bmod m$ (coded in truncated binary).',
-        keywords: ['non-negative integer', 'parameter m', 'unary quotient', 'truncated binary remainder'],
+          'A Golomb code is a parameterized, prefix-free variable-length code for encoding non-negative integers $n \\ge 0$ using a positive integer parameter $m$. It divides $n$ by $m$ into a quotient $q = \\lfloor n/m \\rfloor$, encoded in unary, and a remainder $r = n \\bmod m$, encoded in truncated binary, making it optimal for geometrically distributed integers.',
+        keywords: ['non-negative integer', 'parameter m', 'unary quotient', 'truncated binary'],
+      },
+      {
+        term: 'Truncated Binary Encoding',
+        definition:
+          'Truncated binary encoding is a variable-width binary representation for $m$ equally likely remainders $r \\in \\{0, 1, \\dots, m-1\\}$ when $m$ is not a power of two. Letting $c = \\lceil \\log_2 m \\rceil$ and $t = 2^c - m$, the first $t$ remainders ($r < t$) use $(c-1)$ bits while the remaining $m - t$ remainders use $c$ bits representing $(r + t)$, saving one bit whenever possible without losing prefix uniqueness.',
+        keywords: ['remainder r', 'cutoff t', 'prefix-free', 'c bits and c-1 bits'],
       },
     ],
     theory: [
       {
-        heading: 'How Golomb Coding Works',
+        heading: 'Working Principle of Golomb Coding',
+        paragraphs: [
+          'Suppose a source generates non-negative integers $n \\in \\{0, 1, 2, \\dots\\}$ whose probabilities decay geometrically: $P(n) = (1 - p) p^n$ for some $0 < p < 1$. Building a static Huffman table for all integers would be infinite, yet Golomb proved that splitting $n$ by a carefully chosen divisor $m$ (specifically $m \\approx \\lceil -1 / \\log_2 p \\rceil$) yields an optimal prefix code.',
+          'To encode $n$ with parameter $m \\ge 1$, we first compute the quotient $q = \\lfloor n / m \\rfloor$ and remainder $r = n \\bmod m$, so $n = q m + r$ with $0 \\le r < m$. The quotient $q$ is encoded in unary using $q$ ones followed by a single terminating `0` (following Khalid Sayood’s standard convention: $q=0 \\to$ `0`, $q=1 \\to$ `10`, $q=2 \\to$ `110`). Because the terminating `0` marks the exact end of the quotient, the decoder immediately knows where the remainder begins.',
+          'Next, the remainder $r$ is encoded using truncated binary over $m$ symbols. Let $c = \\lceil \\log_2 m \\rceil$ and $t = 2^c - m$. If $r < t$, we emit the $(c-1)$-bit binary representation of $r$. Otherwise ($r \\ge t$), we emit the $c$-bit binary representation of $r + t$. Notice how clever this is: the decoder reads the first $c - 1$ bits of the remainder; if their integer value is strictly less than $t$, the remainder is already complete! If their value is $\\ge t$, the decoder reads one more bit and subtracts $t$ to recover $r$.',
+        ],
         bullets: [
-          'For parameter $m > 0$, decompose any integer $n \\ge 0$ into $n = qm + r$, where $q = \\lfloor n/m \\rfloor$ and $0 \\le r < m$.',
-          '**Quotient $q$ (Unary Part):** Coded as $q$ ones followed by a terminating `0` (Sayood textbook convention: e.g., $q=0 \\rightarrow \\text{`0`}, q=1 \\rightarrow \\text{`10`}, q=2 \\rightarrow \\text{`110`}$). *(Note: some references invert 0/1; state convention explicitly.)*',
-          '**Remainder $r$ (Truncated Binary Part):** Let $c = \\lceil \\log_2 m \\rceil$. Notice $2^c - m$ values can use just $(c-1)$ bits without ambiguity!',
-          'If $r < 2^c - m$: encode $r$ using $(c-1)$-bit binary. Otherwise ($r \\ge 2^c - m$): encode $r + (2^c - m)$ using $c$-bit binary.',
-          'When $m = 2^k$ (power of 2), $2^c - m = 0$, so every remainder simply uses a plain $k$-bit binary number (this special case is a **Rice code**!).',
+          'When $m$ is a Power of Two ($m = 2^k$): The threshold becomes $t = 2^k - 2^k = 0$, so every remainder $r$ uses a standard $k$-bit binary integer. This fast special case is known as a Rice code.',
+          'Prefix Property Proof: The unary prefix is self-delimiting via its trailing `0`, and the truncated binary suffix satisfies the prefix property over $\\{0, \\dots, m-1\\}$.',
+          'Low Memory Requirement: No codebook or Huffman tree needs to be stored or transmitted—only the single integer parameter $m$.',
         ],
       },
     ],
     formulas: [
       {
-        name: 'Golomb Quotient, Remainder & Truncated Binary Formula',
+        name: 'Golomb Quotient, Remainder & Truncated Binary Rules',
         latex: 'q = \\left\\lfloor \\frac{n}{m} \\right\\rfloor, \\quad r = n \\bmod m, \\quad c = \\lceil \\log_2 m \\rceil, \\quad t = 2^c - m',
         variables: [
-          { symbol: 'n', meaning: 'Non-negative integer to encode ($n \\ge 0$)' },
-          { symbol: 'm', meaning: 'Golomb parameter ($m \\ge 1$)' },
-          { symbol: 'q', meaning: 'Quotient, encoded in unary ($q$ ones + `0`)' },
-          { symbol: 'r', meaning: 'Remainder ($0 \\le r < m$): $(c-1)$-bit `bin(r)` if $r < t$, else $c$-bit `bin(r + t)`' },
+          { symbol: 'n', meaning: 'Non-negative integer to be encoded ($n \\ge 0$)' },
+          { symbol: 'm', meaning: 'Positive Golomb coding parameter ($m \\ge 1$)' },
+          { symbol: 'q', meaning: 'Quotient encoded in unary ($q$ ones followed by `0`)' },
+          { symbol: 'r', meaning: 'Remainder ($0 \\le r < m$): $(c-1)$-bit `bin(r)` if $r < t$, else $c$-bit `bin(r+t)`' },
         ],
         meaning:
-          'Produces a uniquely decodable prefix code whose lengths match a geometric distribution with parameter $p \\approx 2^{-1/m}$.',
+          'Generates a uniquely decodable prefix codeword for every non-negative integer $n$ using only integer division and bit shifts.',
         example: {
-          problem: 'Find Golomb code for $n = 8, 9, \\dots, 13$ with $m = 9$ (GTU Winter 2023 Q.2 OR(c)).',
+          problem: 'Find the Golomb code for $n = 8, 9, 10, 11, 12, 13$ with parameter $m = 9$ (GTU Winter 2023 Q.2 OR(c)).',
           steps: [
-            '$c = \\lceil \\log_2 9 \\rceil = 4$, threshold $t = 2^4 - 9 = 16 - 9 = 7$.',
-            'So $r \\in \\{0..6\\}$ gets $3$-bit `bin(r)`, and $r \\in \\{7, 8\\}$ gets $4$-bit `bin(r + 7)`.',
-            '$n=8$: $q=0$ (`0`), $r=8 \\ge 7 \\rightarrow 4$-bit `bin(8+7=15)` = `1111` $\\implies$ `01111`.',
-            '$n=9$: $q=1$ (`10`), $r=0 < 7 \\rightarrow 3$-bit `000` $\\implies$ `10000`.',
-            '$n=10$: $q=1$ (`10`), $r=1 \\rightarrow$ `001` $\\implies$ `10001`.',
-            '$n=11$: `10010`; $n=12$: `10011`; $n=13$: `10100`.',
+            'Given: $m = 9$, $n \\in \\{8, 9, 10, 11, 12, 13\\}$.',
+            'Compute $c = \\lceil \\log_2 9 \\rceil = 4$ and threshold $t = 2^4 - 9 = 16 - 9 = 7$.',
+            'Truncated binary rule: for $r \\in \\{0, \\dots, 6\\}$ ($r < 7$), use $3$-bit `bin(r)`; for $r \\in \\{7, 8\\}$ ($r \\ge 7$), use $4$-bit `bin(r + 7)`.',
+            '$n = 8$: $q = 0$ (`0`), $r = 8 \\ge 7 \\implies$ $4$-bit `bin(8+7=15)` = `1111` $\\implies$ `01111`.',
+            '$n = 9$: $q = 1$ (`10`), $r = 0 < 7 \\implies$ $3$-bit `000` $\\implies$ `10000`.',
+            '$n = 10$: $q = 1$ (`10`), $r = 1 < 7 \\implies$ $3$-bit `001` $\\implies$ `10001`.',
+            '$n = 11$: $q = 1$ (`10`), $r = 2 < 7 \\implies$ $3$-bit `010` $\\implies$ `10010`.',
+            '$n = 12$: $q = 1$ (`10`), $r = 3 < 7 \\implies$ $3$-bit `011` $\\implies$ `10011`.',
+            '$n = 13$: $q = 1$ (`10`), $r = 4 < 7 \\implies$ $3$-bit `100` $\\implies$ `10100`.',
           ],
-          result: 'Codes for $8..13$ ($m=9$): `01111, 10000, 10001, 10010, 10011, 10100`.',
+          result: 'Golomb codes ($m=9$): $8 \\to$ `01111`, $9 \\to$ `10000`, $10 \\to$ `10001`, $11 \\to$ `10010`, $12 \\to$ `10011`, $13 \\to$ `10100`.',
         },
       },
     ],
     algorithm: {
-      name: 'Golomb Encoding Procedure',
-      input: 'Non-negative integer $n$ and parameter $m$.',
-      output: 'Prefix-free binary Golomb codeword.',
+      name: 'Golomb Encoding & Decoding Procedure',
+      input: 'Non-negative integer $n$ (or bitstream) and positive parameter $m$.',
+      output: 'Prefix-free binary Golomb codeword (or decoded integer $n$).',
       steps: [
-        { text: 'Compute $q = \\lfloor n / m \\rfloor$ and $r = n \\bmod m$.', examImportant: true },
-        { text: 'Compute $c = \\lceil \\log_2 m \\rceil$ and cutoff $t = 2^c - m$.', examImportant: true },
-        { text: 'Encode $q$ in unary: write $q$ `1`s followed by one `0`.', examImportant: true },
-        { text: 'If $r < t$, append $(c-1)$-bit binary of $r$; else append $c$-bit binary of $(r + t)$.', examImportant: true },
+        { text: 'Compute $c = \\lceil \\log_2 m \\rceil$ and threshold $t = 2^c - m$.', examImportant: true },
+        { text: 'Encode Quotient: Calculate $q = \\lfloor n / m \\rfloor$ and write $q$ ones (`1`) followed by one zero (`0`).', examImportant: true },
+        { text: 'Encode Remainder: Calculate $r = n \\bmod m$. If $r < t$, append the $(c - 1)$-bit binary representation of $r$; otherwise append the $c$-bit binary representation of $(r + t)$.', examImportant: true },
+        { text: 'Decode: Count leading `1`s until the first `0` to obtain $q$. Read the next $(c - 1)$ bits as integer $x$. If $x < t$, set $r = x$; otherwise read $1$ additional bit to form $c$-bit integer $x$ and set $r = x - t$. Reconstruct $n = qm + r$.', examImportant: true },
       ],
       workedExample: {
-        title: 'Golomb Code for m = 7, n = 0 to 9 (GTU Winter 2025 Q.2(a))',
+        title: 'Design Golomb Code for m = 7 and n = 0 to 9 (GTU Winter 2025 Q.2(a))',
         steps: [
-          '$c = \\lceil \\log_2 7 \\rceil = 3$, $t = 2^3 - 7 = 1$.',
-          'Only $r = 0$ uses $(c-1) = 2$ bits (`00`); $r = 1..6$ use $3$-bit binary of $(r + 1)$ (`010` to `111`).',
-          '$n=0..6$: $q=0$ (`0`) + remainder $\\implies$ `000, 0010, 0011, 0100, 0101, 0110, 0111`.',
-          '$n=7,8,9$: $q=1$ (`10`) + remainder $\\implies$ `1000, 10010, 10011`.',
+          'For $m = 7$: $c = \\lceil \\log_2 7 \\rceil = 3$ and $t = 2^3 - 7 = 8 - 7 = 1$.',
+          'Hence $r = 0$ uses $(c-1) = 2$ bits (`00`), while $r \\in \\{1..6\\}$ use $3$-bit binary of $(r + 1)$ (`010` through `111`).',
+          'For $n = 0..6$: $q = 0$ (`0`), giving `000, 0010, 0011, 0100, 0101, 0110, 0111`.',
+          'For $n = 7, 8, 9$: $q = 1$ (`10`), giving `1000, 10010, 10011`.',
         ],
         result: '0:`000`, 1:`0010`, 2:`0011`, 3:`0100`, 4:`0101`, 5:`0110`, 6:`0111`, 7:`1000`, 8:`10010`, 9:`10011`.',
       },
     },
     quickRevisionNotes: [
-      'Always compute $c = \\lceil \\log_2 m \\rceil$ and $t = 2^c - m$ first!',
-      'First $t$ remainders ($0 \\le r < t$) get $(c-1)$ bits; remaining $m-t$ remainders get $c$ bits of $(r+t)$.',
-      'Decoder knows automatically when to read $c-1$ vs $c$ bits because the first $c-1$ bits immediately distinguish $< t$ from $\\ge t$!',
+      'Always start Golomb numericals by computing $c = \\lceil \\log_2 m \\rceil$ and $t = 2^c - m$.',
+      'Remainders $0 \\le r < t$ take $(c - 1)$ bits of $r$; remainders $r \\ge t$ take $c$ bits of $(r + t)$.',
+      'State the unary convention explicitly ($q$ ones + `0`, following Sayood’s textbook).',
     ],
   },
   {
@@ -770,72 +906,77 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Rice Code Bit-Split & CCSDS Adaptive Selector',
     introduction: {
       whatItIs:
-        'Rice coding (Robert F. Rice, NASA/JPL) is a fast, hardware-friendly adaptive entropy coding scheme equivalent to Golomb coding restricted to powers of two ($m = 2^k$).',
+        'Rice coding, developed by Robert F. Rice at NASA’s Jet Propulsion Laboratory, is a fast, hardware-friendly adaptive entropy coding method equivalent to Golomb coding restricted to powers of two ($m = 2^k$).',
       purpose:
-        'Choosing $m = 2^k$ replaces expensive integer division and modulo arithmetic with trivial bit-shifting and bit-masking, and enables adaptive block-by-block selection across data blocks.',
+        'Setting the divisor $m = 2^k$ eliminates integer division and modulo operations, replacing them with simple bit shifts and bit masks while allowing fast block-by-block adaptation.',
       whyInCompression:
-        'Used extensively in space telemetry (CCSDS standard), lossless audio (FLAC, Shorten), and lossless image compression (JPEG-LS) because it adapts quickly to varying noise levels with minimal CPU overhead.',
+        'Because prediction errors in images and audio fluctuate across regions, Rice coding can evaluate multiple split parameters $k$ on small blocks of samples in parallel and choose the shortest code immediately—powering CCSDS space telemetry, FLAC audio, and JPEG-LS.',
       beginnerAnalogy:
-        'Instead of dividing a binary number by 7, Rice coding simply slices off the last $k$ bits directly with scissors as the remainder, and tallies whatever upper bits are left!',
+        'Instead of doing long division by 7, Rice coding simply snips off the last $k$ bits of a binary number with scissors as the remainder and counts the remaining upper bits as tallies.',
     },
     definitions: [
       {
         term: 'Rice Code',
         definition:
-          'A special case of Golomb coding with $m = 2^k$ where each non-negative integer $n$ is encoded by placing its $k$ least-significant bits directly as the remainder and coding the upper bits ($n \\gg k$) in unary (Fundamental Sequence).',
-        keywords: ['power of 2', 'm = 2^k', 'k least-significant bits', 'Fundamental Sequence'],
+          'A Rice code is a special case of a Golomb code where the parameter $m$ is constrained to a power of two ($m = 2^k$). For any non-negative integer $y$, the $k$ least-significant bits form the binary remainder directly, while the remaining upper bits ($q = \\lfloor y / 2^k \\rfloor$) are coded in unary, enabling division-free bit-level execution.',
+        keywords: ['power of 2', 'm = 2^k', 'k least-significant bits', 'bit-shift'],
       },
       {
         term: 'Fundamental Sequence (FS)',
         definition:
-          'The unary representation used in CCSDS Rice coding for an integer $q$, consisting of $q$ zeros followed by a single one (or $q$ ones followed by zero).',
-        keywords: ['unary representation', 'CCSDS', 'quotient bits'],
+          'In the CCSDS Rice coding architecture, the Fundamental Sequence is the standard unary code ($k = 0$ option) representing a non-negative integer $q$ as $q$ zeros followed by a terminating `1` (or $q$ ones followed by a terminating `0` in Sayood’s notation).',
+        keywords: ['unary code', 'k=0 option', 'CCSDS', 'quotient prefix'],
+      },
+      {
+        term: 'Signed-to-Unsigned Interleaving Map',
+        definition:
+          'The signed-to-unsigned mapping converts signed prediction residuals $d \\in \\mathbb{Z}$ (which may be positive, negative, or zero) into non-negative integers $y \\ge 0$ while keeping small-magnitude errors near zero via $y = 2d$ for $d \\ge 0$ and $y = 2|d| - 1$ for $d < 0$.',
+        keywords: ['prediction residual', 'non-negative mapping', 'interleaving', '0, -1, 1, -2'],
       },
     ],
     theory: [
       {
         heading: 'How Rice Coding Works (Block-Adaptive Architecture)',
-        bullets: [
-          '**Step 1 — Mapping Residuals to Non-Negative Integers:** Signed prediction errors $d_i$ are mapped to non-negative integers $y_i$ via interleaving: $y_i = 2d_i$ if $d_i \\ge 0$, and $y_i = 2|d_i| - 1$ if $d_i < 0$ ($0, 1, 2, 3, \\dots \\leftrightarrow 0, -1, 1, -2, \\dots$).',
-          '**Step 2 — Split-Sample Coding (k-split):** For a block of $J$ samples (e.g., $J=16$), split each $y_i$ into the $k$ least-significant bits (sent verbatim) and the upper MSB quotient $q = \\lfloor y_i / 2^k \\rfloor$ (coded in unary).',
-          '**Step 3 — Adaptive Option Selection:** Several candidate encoders run in parallel (zero-block option, fundamental sequence $k=0$, split-sample $k=1,2,\\dots$, and raw backup option). The option yielding the **shortest block length** is selected and signaled via a short ID header!',
+        paragraphs: [
+          'General Golomb coding works well when source statistics stay constant, but real signals like satellite images or music contain quiet flat regions mixed with detailed textures. Robert Rice solved this by combining a power-of-two Golomb structure ($m = 2^k$) with a block-adaptive selector.',
+          'First, a preprocessor (such as DPCM spatial prediction) removes local correlation and produces signed integer residuals $d_i$ clustered around $0$. Because Golomb–Rice codes operate on non-negative integers, each signed residual $d_i$ is interleaved into a non-negative integer $y_i$: zero maps to $0$, $-1$ maps to $1$, $+1$ maps to $2$, $-2$ maps to $3$, and so on. This preserves the monotonic decay of probabilities away from zero.',
+          'Next, a sequence of $J$ samples (for example, $J = 16$) is grouped into a block and tested across several coding options in parallel. For a chosen $k$-split option, each $y_i$ is split directly in binary: its $k$ least-significant bits are copied verbatim, and its upper bits $q_i = y_i \\gg k$ are emitted in unary. Additional options handle blocks of all zeros (zero-block option) or noisy uncompressible blocks (backup option sending raw uncoded samples). Whichever option yields the fewest total bits for that block is selected and marked with a short option-ID header.',
         ],
-      },
-      {
-        heading: 'Advantages of Rice Coding',
         bullets: [
-          'Zero division or table lookup required—pure bit shifts and masks.',
-          'Adapts cleanly to changing data statistics on every small block of 8–16 samples.',
-          'Guaranteed worst-case expansion bound via the uncoded backup option.',
+          'Division-Free Hardware Implementation: Computing $q$ and $r$ requires only a bit shift and a mask, avoiding slow division hardware.',
+          'Guaranteed Worst-Case Expansion Bound: Whenever noise causes expansion, the uncoded backup option caps overhead to a tiny option-ID header.',
+          'Applications: Standardized in CCSDS space-probe telemetry, lossless audio codecs (FLAC, Shorten), and JPEG-LS image compression.',
         ],
       },
     ],
     formulas: [
       {
-        name: 'Rice Codeword Length & Signed Mapping',
+        name: 'Signed Residual Mapping & Rice Codeword Length',
         latex: 'y = \\begin{cases} 2d, & d \\ge 0 \\\\ 2|d| - 1, & d < 0 \\end{cases} \\qquad \\text{Length}(y, k) = \\left\\lfloor \\frac{y}{2^k} \\right\\rfloor + 1 + k',
         variables: [
-          { symbol: 'd', meaning: 'Signed prediction error / residual' },
+          { symbol: 'd', meaning: 'Signed integer prediction error or residual' },
           { symbol: 'y', meaning: 'Mapped non-negative integer ($y \\ge 0$)' },
           { symbol: 'k', meaning: 'Number of least-significant split bits ($m = 2^k$)' },
         ],
         meaning:
-          'Gives the exact bit count of a Rice codeword: unary quotient length ($q + 1$) plus $k$ split bits.',
+          'Maps signed errors monotonically onto non-negative integers and gives the exact encoded length of each Rice codeword.',
         example: {
-          problem: 'Encode $y = 13$ (binary `01101`) using Rice code with $k = 2$ ($m = 4$).',
+          problem: 'Encode signed residual $d = -7$ using Rice coding with $k = 2$ ($m = 4$).',
           steps: [
-            'Lower $k=2$ bits of `01101`: `01` (remainder $r = 1$).',
-            'Upper bits (`011` = $q = 3$): unary `1110` (3 ones + 0).',
-            'Concatenate unary + $k$-LSB: `1110` + `01` = `111001` (6 bits total).',
+            'Step 1 (Signed Mapping): Since $d = -7 < 0$, $y = 2|-7| - 1 = 13$.',
+            'Step 2 (Binary Representation): $13_{10} = 01101_2$.',
+            'Step 3 (Split at $k = 2$): The $k = 2$ least-significant bits are `01` (remainder $r = 1$).',
+            'Step 4 (Unary Quotient): Upper bits are `011` ($q = 3$), coded in unary as `1110`.',
+            'Step 5 (Concatenate): Combine unary prefix `1110` and split suffix `01` to obtain `111001`.',
           ],
-          result: 'Rice($13, k=2$) = `111001`.',
+          result: 'Rice codeword for $d = -7$ ($y = 13, k = 2$) is `111001` ($6$ bits).',
         },
       },
     ],
     quickRevisionNotes: [
-      'Rice code = Golomb code with $m = 2^k$, making hardware/bit-level implementation ultra-fast.',
-      'In CCSDS Rice coder, a small block of samples tests multiple $k$ values plus Zero-Block and Backup options, emitting a short option-ID prefix.',
-      'Used in JPEG-LS, FLAC audio, and NASA Mars/deep-space image telemetry.',
+      'A Rice code is simply a Golomb code with $m = 2^k$, eliminating division and truncated-binary offsets.',
+      'Always recall the signed-to-unsigned mapping: $0 \\to 0, -1 \\to 1, +1 \\to 2, -2 \\to 3$.',
+      'In CCSDS Rice coding, each block of $J$ samples selects the best option among Zero-Block, Fundamental Sequence ($k=0$), $k$-split options, and Backup.',
     ],
   },
   {
@@ -848,72 +989,88 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Tunstall Variable-to-Fixed Codebook Tree',
     introduction: {
       whatItIs:
-        'Unlike Huffman coding (which maps fixed symbols to variable-length bit strings), Tunstall coding (Brian Parker Tunstall, 1967) is an optimal **variable-to-fixed** length coding technique: it maps variable-length sequences of source symbols to **fixed-length** $n$-bit binary codewords.',
+        'Unlike Huffman coding, which maps single symbols into variable-length bit strings, Tunstall coding (developed by Brian Parker Tunstall in 1967) is an optimal variable-to-fixed length coding technique that parses variable-length input symbol sequences into fixed-length $n$-bit binary codewords.',
       purpose:
-        'Fixed-length output codes completely eliminate bit-framing errors and simplify random access and parallel hardware decoding while still achieving compression on skewed sources.',
+        'Fixed-length output codes completely prevent bit-framing synchronization errors, simplify random access and parallel hardware decoding, and achieve compression below $1$ bit per source symbol on skewed alphabets.',
       whyInCompression:
-        'When a single symbol dominates (e.g., $P(A) = 0.9$), Huffman still uses at least 1 bit per symbol ($A \\to 0$). Tunstall can map `"AAA"`, `"AAB"`, `"ABA"`, `"B"` each to fixed 2-bit or 3-bit codewords, compressing far below 1 bit per source symbol!',
+        'When one symbol occurs $80\\%$ or $90\\%$ of the time, single-symbol Huffman still spends at least $1$ full bit per symbol. Tunstall coding packs common multi-symbol runs like `"AAA"` into single fixed-width codewords, beating the $1$-bit-per-symbol barrier cleanly.',
       beginnerAnalogy:
-        'Instead of wrapping different-sized gifts in custom paper sizes (variable-length bits), Tunstall packs common multi-item combos (`AAA`, `AA`) into standardized shipping boxes of identical size ($n$ bits each)!',
+        'Instead of wrapping every single snack in custom-sized paper bags (variable-length bits), Tunstall packs popular multi-snack combos like `"AAA"` and `"AAB"` into uniform, standardized shipping boxes of identical $n$-bit size.',
     },
     definitions: [
       {
         term: 'Tunstall Code',
         definition:
-          'An optimal variable-to-fixed length prefix-free source code in which variable-length sequences of input symbols are mapped to fixed $n$-bit binary codewords of size $2^n$ (maximizing average input symbols per codeword).',
-        keywords: ['variable-to-fixed', 'fixed n-bit codewords', 'maximum expected length', 'prefix-free parse'],
+          'A Tunstall code is an optimal variable-to-fixed length prefix-free source code in which variable-length strings of source symbols are parsed and mapped to fixed-length $n$-bit binary codewords (forming a codebook of up to $2^n$ entries). It maximizes the expected number of input symbols represented per codeword, minimizing the average bit rate per source symbol.',
+        keywords: ['variable-to-fixed', 'fixed n-bit codewords', 'maximum expected length', 'prefix-free'],
+      },
+      {
+        term: 'Variable-to-Fixed Length Coding',
+        definition:
+          'Variable-to-fixed length coding is a coding paradigm in which the input stream is segmented into phrases of varying lengths from a prefix-free dictionary, and each phrase is transmitted using a uniform $n$-bit integer index. Because every codeword has identical width, bit errors remain isolated to individual blocks without causing catastrophic framing loss.',
+        keywords: ['variable input phrases', 'fixed output bits', 'error containment', 'random access'],
       },
     ],
     theory: [
       {
-        heading: 'Properties & Comparison with Huffman Coding',
-        bullets: [
-          '**Variable-to-Fixed Mapping:** Every leaf in the Tunstall parse tree represents a source string and gets a unique fixed $n$-bit index ($0$ to $2^n - 1$).',
-          '**Error Resilience:** A single bit flip inside a codeword corrupts only that fixed $n$-bit block and does NOT cause loss of synchronization across the rest of the bitstream.',
-          '**Condition for Tree Size:** Expanding an internal node removes 1 leaf and adds $N$ leaves (net gain of $N-1$ leaves). After $K$ expansions, total leaves $= N + K(N - 1) \\le 2^n$.',
+        heading: 'How Tunstall Coding Works and Why Fixed Output Helps',
+        paragraphs: [
+          'In variable-length codes like Huffman, a single flipped bit inside a compressed stream can cause the decoder to lose track of codeword boundaries and corrupt many subsequent symbols. Furthermore, random access into the middle of a variable-length bitstream is difficult. Tunstall coding solves both issues by reversing the mapping: input phrases have variable lengths, while every output codeword has a fixed width of $n$ bits.',
+          'Tunstall showed that to minimize the average number of output bits per input symbol ($n / \\mathbb{E}[\\text{phrase length}]$), we should maximize the average length of the input phrases stored in the $2^n$-entry codebook. Starting from a tree whose $N$ leaves are the individual source symbols, each iteration picks the single leaf with the highest current probability and expands it into $N$ child branches (one for each symbol in the alphabet). Expanding one leaf removes $1$ leaf and adds $N$ new leaves, increasing the total leaf count by $N - 1$.',
+          'This greedy expansion continues as long as adding $N - 1$ leaves does not exceed the fixed codebook limit $2^n$. Once expansion stops, every leaf in the final tree corresponds to a prefix-free variable-length phrase, and all leaves are assigned distinct $n$-bit binary numbers from $0$ to $2^n - 1$.',
         ],
+        table: {
+          headers: ['Characteristic', 'Huffman Coding', 'Tunstall Coding'],
+          rows: [
+            ['Mapping Direction', 'Fixed input symbol $\\rightarrow$ Variable-length bits', 'Variable-length input phrase $\\rightarrow$ Fixed $n$-bit codeword'],
+            ['Minimum Bits per Symbol', 'At least $1$ bit/symbol (without blocking)', 'Can drop well below $1$ bit/symbol on skewed sources'],
+            ['Error Propagation', 'Single bit flip can disrupt codeword framing', 'Error stays confined to a single fixed $n$-bit codeword'],
+            ['Tree Expansion Rule', 'Merge two lowest-probability nodes bottom-up', 'Split highest-probability leaf top-down'],
+          ],
+        },
       },
     ],
     formulas: [
       {
-        name: 'Tunstall Codebook Size & Average Compression Rate',
-        latex: 'L_{\\text{leaves}} = N + K(N - 1) \\le 2^n, \\qquad \\text{Bits per source symbol} = \\frac{n}{\\mathbb{E}[\\text{phrase length}]}',
+        name: 'Tunstall Leaf Capacity & Average Compression Rate',
+        latex: 'L_{\\text{leaves}} = N + K(N - 1) \\le 2^n, \\qquad \\text{Bit Rate} = \\frac{n}{\\mathbb{E}[\\text{phrase length}]} \\text{ bits/symbol}',
         variables: [
-          { symbol: 'N', meaning: 'Size of the source alphabet' },
-          { symbol: 'K', meaning: 'Number of greedy leaf-splitting iterations' },
-          { symbol: 'n', meaning: 'Fixed output codeword width in bits' },
+          { symbol: 'N', meaning: 'Number of symbols in the source alphabet' },
+          { symbol: 'K', meaning: 'Number of greedy leaf-splitting iterations performed' },
+          { symbol: 'n', meaning: 'Fixed binary width of every output codeword ($2^n$ max entries)' },
         ],
         meaning:
-          'Maximizing expected phrase length $\\mathbb{E}[\\text{phrase length}]$ directly minimizes bits per input symbol.',
+          'Ensures the final parse tree fits inside $2^n$ codewords and determines the achieved bits per source symbol.',
       },
     ],
     algorithm: {
       name: 'Tunstall Codebook Construction Algorithm',
-      input: 'Source alphabet of size $N$ with i.i.d. probabilities $\\{p_1, \\dots, p_N\\}$, and target fixed bit width $n$ ($2^n$ max codewords).',
-      output: 'Optimal variable-to-fixed codebook of up to $2^n$ symbol phrases.',
+      input: 'Source alphabet of size $N$ with i.i.d. probabilities $\\{p_1, \\dots, p_N\\}$, and fixed output bit width $n$.',
+      output: 'Optimal variable-to-fixed codebook containing at most $2^n$ source phrases.',
       steps: [
-        { text: 'Start with a tree of $N$ leaves, one for each single symbol $a_i$ with probability $p_i$.', examImportant: true },
-        { text: 'While current leaf count $+ (N - 1) \\le 2^n$:', examImportant: true },
-        { text: '  Select the leaf $u$ with the **highest probability** $P(u)$.', examImportant: true },
-        { text: '  Expand $u$ by attaching all $N$ alphabet symbols as its children, with probabilities $P(u) \\cdot p_i$.', examImportant: true },
-        { text: 'Assign distinct $n$-bit fixed binary numbers (`000`, `001`, ...) to all final leaves.', examImportant: true },
+        { text: 'Initialize the parse tree with $N$ leaves representing the single symbols $a_1, \\dots, a_N$, with initial leaf probabilities $p_1, \\dots, p_N$.', examImportant: true },
+        { text: 'Check whether $(\\text{current leaf count}) + (N - 1) \\le 2^n$. If false, stop expanding.', examImportant: true },
+        { text: 'Select the leaf node $u$ that has the highest probability $P(u)$ among all current leaves.', examImportant: true },
+        { text: 'Expand leaf $u$ by adding $N$ child leaves corresponding to phrases $u \\cdot a_i$, assigning each child probability $P(u) \\cdot p_i$. Return to Step 2.', examImportant: true },
+        { text: 'Assign distinct fixed-length $n$-bit binary codewords (`00...0`, `00...1`, etc.) to all remaining leaves in the final tree.', examImportant: true },
       ],
       workedExample: {
-        title: '3-bit Tunstall Code for {A: 0.7, B: 0.2, C: 0.1}',
+        title: 'Construct a 3-bit Tunstall Code for {A: 0.7, B: 0.2, C: 0.1}',
         steps: [
-          'Alphabet size $N = 3$, target $n = 3 \\implies 2^3 = 8$ max leaves, so $3 + K(2) \\le 8 \\implies K = 2$ expansions ($7$ leaves).',
-          'Start (3 leaves): `A(0.7)`, `B(0.2)`, `C(0.1)`.',
-          'Iteration 1: Expand highest leaf `A(0.7)` $\\rightarrow$ `AA(0.49)`, `AB(0.14)`, `AC(0.07)`. Leaves (5): `AA(0.49), B(0.20), AB(0.14), C(0.10), AC(0.07)`.',
-          'Iteration 2: Expand highest leaf `AA(0.49)` $\\rightarrow$ `AAA(0.343)`, `AAB(0.098)`, `AAC(0.049)`. Total 7 leaves!',
-          'Assign 3-bit fixed codes `000`..`110` to `{AAA, B, AB, C, AAB, AC, AAC}`.',
+          'Given $N = 3$ and $n = 3$: maximum codebook capacity is $2^3 = 8$. Since each expansion adds $N - 1 = 2$ leaves, $3 + 2K \\le 8$ allows $K = 2$ expansions ($7$ final leaves).',
+          'Initial state (3 leaves): `A(0.70), B(0.20), C(0.10)`.',
+          'Iteration 1: Highest-probability leaf is `A(0.70)`. Expand `A` into `AA(0.49), AB(0.14), AC(0.07)`. Current 5 leaves: `AA(0.49), B(0.20), AB(0.14), C(0.10), AC(0.07)`.',
+          'Iteration 2: Highest-probability leaf is now `AA(0.49)`. Expand `AA` into `AAA(0.343), AAB(0.098), AAC(0.049)`. Current 7 leaves: `AAA(0.343), B(0.200), AB(0.140), C(0.100), AAB(0.098), AC(0.070), AAC(0.049)`. (Cannot expand again since $7 + 2 = 9 > 8$).',
+          'Assign 3-bit fixed codes `000` through `110` to the 7 phrases.',
+          'Expected phrase length: $\\mathbb{E}[L] = 3(0.343+0.098+0.049) + 2(0.140+0.070) + 1(0.200+0.100) = 1.47 + 0.42 + 0.30 = 2.19$ symbols/codeword.',
         ],
-        result: 'Average phrase length $= 1 + 0.7 + 0.49 = 2.19$ symbols/codeword $\\implies 3 / 2.19 = 1.37$ bits/symbol!',
+        result: 'Achieves $3 / 2.19 = 1.37$ bits per source symbol using fixed 3-bit codewords.',
       },
     },
     quickRevisionNotes: [
-      'Huffman = Fixed-to-Variable; Tunstall = Variable-to-Fixed!',
-      'Always expand the leaf with the HIGHEST probability, stopping when adding $N-1$ leaves would exceed $2^n$.',
-      'Huge benefit: fixed $n$-bit output avoids bit-slip error propagation.',
+      'Remember the fundamental distinction: Huffman is Fixed-to-Variable; Tunstall is Variable-to-Fixed.',
+      'Always expand the leaf with the HIGHEST probability, stopping before leaf count exceeds $2^n$.',
+      'Because all codewords have fixed width $n$, a bit flip inside one codeword never shifts subsequent phrase boundaries.',
     ],
   },
   {
@@ -926,54 +1083,76 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Huffman Coding Across Text, Lossless Image & Audio Pipelines',
     introduction: {
       whatItIs:
-        'Huffman coding rarely works alone on raw media; instead, it serves as the final entropy-coding backend inside major text, lossless image, and perceptual audio compression standards.',
+        'In practical multimedia and file archiving standards, Huffman coding rarely operates directly on raw bytes; instead, it serves as the fast final entropy-coding backend after a domain-specific model or transform exposes statistical skewness.',
       purpose:
-        'Understanding how Huffman pairs with domain-specific models explains why standards like DEFLATE (ZIP), JPEG, and MP3/AAC achieve strong real-world compression.',
+        'Understanding how Huffman coding integrates into text compressors, lossless image standards, and perceptual audio codecs shows how simple prefix trees achieve strong real-world compression.',
       whyInCompression:
-        'GTU exams consistently ask both 3-mark lists of Huffman applications and 7-mark detailed explanations covering Text, Lossless Image, and Audio compression.',
+        'GTU papers repeatedly ask both 3-mark lists of Huffman applications and 7-mark detailed explanations describing how Huffman works inside text, lossless image, and audio compression systems.',
       beginnerAnalogy:
-        'Think of Huffman coding as the universal high-speed shipping packer at the end of three different factory assembly lines (a book publisher, a photo lab, and a recording studio).',
+        'Think of Huffman coding as a universal high-speed packaging station sitting at the end of three different factory assembly lines—a book printing press (text), a digital photo darkroom (images), and a sound studio (audio).',
     },
     definitions: [
       {
-        term: 'DEFLATE (Text / General Compression)',
+        term: 'DEFLATE',
         definition:
-          'The standard lossless compression algorithm used in ZIP, gzip, and PNG that combines LZ77 sliding-window matching with static or dynamic canonical Huffman coding.',
-        keywords: ['ZIP', 'gzip', 'LZ77 + Huffman', 'canonical Huffman'],
+          'DEFLATE is a widely adopted lossless compression algorithm used in ZIP, gzip, and PNG files that combines LZ77 sliding-window phrase matching with static or dynamic canonical Huffman coding. Huffman trees compress literal byte values, matched string lengths, and backward match distances into a compact bitstream.',
+        keywords: ['ZIP', 'gzip', 'PNG', 'LZ77 plus Huffman'],
+      },
+      {
+        term: 'Modified Huffman Coding (Fax)',
+        definition:
+          'Modified Huffman coding is a specialized one-dimensional run-length coding standard used in CCITT Group 3 and Group 4 facsimile machines. Because black and white pixel runs follow skewed distributions across document lines, standardized Huffman tables encode terminating and make-up run lengths efficiently.',
+        keywords: ['CCITT fax', 'run-length', 'terminating codes', 'binary documents'],
+      },
+      {
+        term: 'Spatial Predictive Residual Coding',
+        definition:
+          'Spatial predictive residual coding is a lossless image preprocessing step where each pixel intensity is predicted from previously encoded neighboring pixels, and only the difference (prediction residual) is passed to a Huffman coder. Because natural images change smoothly, residuals cluster sharply around zero, making Huffman coding highly effective.',
+        keywords: ['neighbors', 'prediction residual', 'Laplacian distribution', 'Old JPEG lossless'],
       },
     ],
     theory: [
       {
-        heading: '1. Text Compression Applications',
+        heading: '1. Huffman Coding in Text Compression',
+        paragraphs: [
+          'In plain English or source-code text stored in 8-bit ASCII, character frequencies are highly uneven: spaces and common letters such as `e`, `t`, `a`, and `o` appear far more frequently than `q`, `x`, or `z`. Applying static or adaptive Huffman coding directly reduces average code length from $8$ bits per character down to roughly $4.5$–$5.0$ bits per character.',
+          'Early UNIX utilities pioneered this directly: `pack` used two-pass static Huffman coding, while `compact` used Adaptive Huffman coding. In modern archivers, Huffman coding works after dictionary or context transforms so it can exploit longer multi-character patterns as well.',
+        ],
         bullets: [
-          'English text is highly skewed (`e`, `t`, `a`, `space` dominate while `q`, `x`, `z` are rare). Static or Adaptive Huffman coding compresses typical ASCII text from 8 bits/char down to ~4.5–5 bits/char.',
-          '**UNIX `compact` & `pack`:** Classic utilities using Adaptive Huffman (`compact`) and Two-Pass Huffman (`pack`).',
-          '**DEFLATE (`gzip`, `ZIP`, `7-Zip`):** Uses Huffman trees to encode literal bytes, LZ77 match lengths, and match distance offsets.',
-          '**Bzip2:** Applies Burrows–Wheeler Transform + MTF + RLE + multiple Huffman tables.',
+          'DEFLATE (ZIP, gzip, 7-Zip, HTTP compression): Uses canonical Huffman trees to encode literal bytes, LZ77 match lengths, and backward distance offsets.',
+          'bzip2: Permutes blocks via the Burrows–Wheeler Transform (BWT), converts runs to small integers with Move-to-Front (MTF) and zero-run RLE, and finishes with multiple Huffman tables.',
         ],
       },
       {
-        heading: '2. Lossless Image Compression Applications',
+        heading: '2. Huffman Coding in Lossless Image Compression',
+        paragraphs: [
+          'In a natural grayscale photograph, raw pixel values from $0$ to $255$ often have a relatively flat histogram, meaning direct Huffman coding of raw pixels achieves very little compression. However, adjacent pixels in an image are strongly correlated.',
+          'To expose this redundancy, lossless image codecs first apply a spatial predictor (such as in Old JPEG Lossless) that estimates each pixel $\\hat{X}$ from previously decoded neighbors above and to the left. Subtracting the prediction yields a prediction residual $e = X - \\hat{X}$. Because most predictions are very close to the actual value, residuals follow a sharply peaked Laplacian distribution centered at $0$, allowing Huffman coding to assign short $1$–$3$ bit codes to small errors (`0`, `+1`, `-1`).',
+        ],
         bullets: [
-          'Adjacent pixels in natural images have nearly identical intensities, so raw pixels have flat histograms. Instead of coding pixels directly, lossless image codecs first apply a **spatial predictor** (DPCM / Old JPEG predictor) to produce small **prediction residuals** $e = x - \\hat{x}$ clustered near $0$.',
-          'Because residuals follow a sharp Laplacian distribution centered at $0$, **Huffman coding** efficiently maps small errors (`0, +1, -1`) to 1–3 bit codes.',
-          'Used in **Lossless Old JPEG** (Huffman codes for error category + raw extra bits), **Baseline JPEG** (Huffman coding of quantized AC run-length/size pairs and DC differences), **PNG** (DEFLATE/Huffman), and **CCITT Group 3/4 Fax** (Modified Huffman for black/white run lengths).',
+          'Old JPEG Lossless Mode: Predicts pixels using Modes 1–7, groups residuals by bit-length category `SSSS`, Huffman-codes the category, and appends raw sign/offset bits.',
+          'PNG (Portable Network Graphics): Applies row-wise spatial filters (`Sub`, `Up`, `Average`, `Paeth`) to produce near-zero residuals, then compresses them with DEFLATE (LZ77 + Huffman).',
+          'CCITT Group 3/4 Facsimile: Uses Modified Huffman tables to encode black and white horizontal run lengths on scanned documents.',
+          'Baseline Lossy JPEG: Also uses Huffman tables as its lossless backend to encode quantized DC differences and AC `(run-length, size)` pairs.',
         ],
       },
       {
-        heading: '3. Audio Compression Applications',
+        heading: '3. Huffman Coding in Audio Compression',
+        paragraphs: [
+          'Uncompressed CD audio (16-bit PCM at 44.1 kHz stereo) requires over $1.4\\text{ Mbps}$. Perceptual audio standards such as MP3 (MPEG-1 Audio Layer III) and AAC (Advanced Audio Coding) achieve roughly $10:1$ compression by transforming time-domain audio frames into frequency sub-bands using a Modified Discrete Cosine Transform (MDCT) and applying a psychoacoustic model.',
+          'After inaudible masked frequencies are quantized away, the quantized spectral coefficients contain large clusters of small integers (`0`, `±1`, `±2`) and long runs of zeros at high frequencies. Both MP3 and AAC finish with multi-table Huffman coding to compress these quantized values without further loss.',
+        ],
         bullets: [
-          'In **Lossless Audio** (e.g., early predictive coders), linear prediction residuals of audio samples are compressed with Huffman or Rice coding.',
-          'In **Perceptual Lossy Audio (MP3 / MPEG-1 Layer III and AAC):** After filter-bank MDCT transformation, psychoacoustic masking, and non-uniform quantization, the quantized spectral coefficients contain long runs of zeros at high frequencies and clustered small integers.',
-          'MP3 and AAC use **multi-table Huffman coding** (selecting among 32 specialized Huffman codebooks in MP3 or 12 codebooks in AAC per frequency region, including 2-tuple and 4-tuple Huffman grouping to beat the 1 bit/symbol floor!).',
+          'Multi-Codebook Selection: MP3 provides 32 specialized static Huffman codebooks (and AAC provides 12 codebooks), choosing the table that best matches the dynamic range of each frequency region.',
+          'Tuple Grouping (2-tuples and 4-tuples): Instead of coding one small spectral line per codeword (which cannot beat $1$ bit/sample), MP3 and AAC group pairs or quadruples of small coefficients into a single Huffman symbol, pushing bit rates well below $1$ bit per spectral coefficient.',
         ],
       },
     ],
     formulas: [],
     quickRevisionNotes: [
-      'Text: `pack`/`compact`, DEFLATE (`gzip`/`ZIP`), `bzip2` (after BWT+MTF).',
-      'Lossless Image: Spatial Prediction $\\rightarrow$ Laplacian residuals $\\rightarrow$ Huffman (Old JPEG Lossless, CCITT Fax, PNG).',
-      'Audio: MDCT + Psychoacoustic Quantization $\\rightarrow$ Multi-table Huffman on quantized spectral pairs/quads (MP3, AAC).',
+      'Text: `pack`, `compact`, DEFLATE (`ZIP`, `gzip`), and `bzip2` (final entropy stage after BWT+MTF).',
+      'Lossless Image: Spatial Prediction $\\rightarrow$ Zero-peaked residuals $\\rightarrow$ Huffman (Old JPEG Lossless, PNG filters + DEFLATE, CCITT Fax).',
+      'Audio: MDCT + Psychoacoustic Quantization $\\rightarrow$ Multi-table 2-tuple/4-tuple Huffman (MP3, AAC).',
     ],
   },
   {
@@ -986,102 +1165,111 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Arithmetic Coding Interval Subdivision & Tag Decoder',
     introduction: {
       whatItIs:
-        'Arithmetic coding represents an entire message sequence—not as separate symbol-by-symbol codewords—but as a single real-number fraction (a **Tag**) inside a progressively narrowed subinterval of $[0, 1)$.',
+        'Arithmetic coding is an entropy coding method that maps an entire sequence of symbols—rather than one symbol at a time—to a single real-number fraction (called a Tag) inside a progressively narrowed subinterval of $[0, 1)$.',
       purpose:
-        'By encoding the whole sequence jointly into one interval, arithmetic coding breaks Huffman’s 1-bit-per-symbol barrier and achieves an average code length arbitrarily close to the source entropy $H(S)$.',
+        'By coding the whole message jointly into one high-precision interval, arithmetic coding overcomes Huffman’s 1-bit-per-symbol minimum and achieves an average code length arbitrarily close to the Shannon entropy $H(S)$.',
       whyInCompression:
-        'For skewed sources (e.g., $P(A)=0.95$), Huffman needs at least 1 bit per symbol (over 3x worse than entropy!), whereas Arithmetic coding achieves near-entropy compression and pairs seamlessly with adaptive context models like PPM and JPEG2000.',
+        'When a source is heavily skewed (such as $P(A) = 0.95$), single-symbol Huffman wastes over $70\\%$ of its bits, whereas Arithmetic coding allocates fractional bits naturally and integrates smoothly with adaptive context models such as PPM, CALIC, JPEG2000, and H.264/H.265 CABAC.',
       beginnerAnalogy:
-        'Imagine finding a house on a 1-mile road $[0, 1)$. Each letter of the message tells you which fractional section of the current street block to zoom into—after all letters are processed, ANY GPS coordinate inside that final tiny doorway uniquely identifies the entire message!',
+        'Imagine locating a single doorway along a 1-mile road $[0, 1)$. Each letter in the message tells you which proportional slice of the current block to zoom into. After processing the whole message, any single coordinate inside that final tiny doorway uniquely identifies the entire message.',
     },
     definitions: [
       {
+        term: 'Arithmetic Coding',
+        definition:
+          'Arithmetic coding is a statistical lossless entropy coding technique that represents an entire message sequence as a single fractional value (tag) within a subinterval of $[0, 1)$. At each symbol, the current working interval is partitioned proportionally according to symbol probabilities and narrowed to the selected symbol’s subinterval, achieving coding rates arbitrarily close to source entropy.',
+        keywords: ['entire sequence', 'subinterval of [0,1)', 'fractional bits', 'near entropy'],
+      },
+      {
         term: 'Arithmetic Tag',
         definition:
-          'A real number $T \\in [l^{(n)}, u^{(n)})$ inside the final narrowed interval after encoding all $n$ symbols (commonly chosen as the midpoint $\\frac{l^{(n)} + u^{(n)}}{2}$ or shortest binary fraction inside the interval) that uniquely identifies the entire symbol sequence.',
-        keywords: ['single real number', 'subinterval [l, u)', 'midpoint', 'uniquely identifies'],
+          'An arithmetic tag is a real number $T$ lying inside the final narrowed interval $[l^{(n)}, u^{(n)})$ after all $n$ symbols have been processed. Commonly selected as the interval midpoint $(l^{(n)} + u^{(n)}) / 2$ or the shortest binary fraction within $[l^{(n)}, u^{(n)})$, the tag uniquely identifies the original symbol sequence.',
+        keywords: ['single real number', 'final subinterval', 'midpoint', 'unique identifier'],
       },
       {
         term: 'Cumulative Distribution Function ($F_X(k)$)',
         definition:
-          'The running cumulative sum of symbol probabilities partitioning $[0, 1)$ into disjoint base subintervals $[F_X(k-1), F_X(k))$ of width equal to each symbol’s probability $P(a_k)$.',
-        keywords: ['cumulative probability', 'disjoint subintervals', 'width P(a_k)'],
+          'The cumulative distribution function $F_X(k) = \\sum_{i=1}^k P(a_i)$ (with $F_X(0) = 0$ and $F_X(M) = 1$) partitions the unit interval $[0, 1)$ into contiguous, non-overlapping subintervals $[F_X(k-1), F_X(k))$ whose widths equal the corresponding symbol probabilities $P(a_k)$.',
+        keywords: ['cumulative probability', 'disjoint subintervals', 'unit interval'],
       },
     ],
     theory: [
       {
-        heading: 'How Tag Generation (Encoding) Works',
-        bullets: [
-          'Partition $[0, 1)$ according to the ordered alphabet’s cumulative probabilities $F_X(k) = \\sum_{i=1}^k P(a_i)$, with $F_X(0) = 0$.',
-          'Start with initial interval $[l^{(0)}, u^{(0)}) = [0, 1)$.',
-          'For each input symbol $x_i = a_k$, compute current range $R = u^{(i-1)} - l^{(i-1)}$ and narrow the interval to $[l^{(i)}, u^{(i)})$ using $a_k$’s cumulative bounds.',
-          'Once all symbols are encoded, the final interval $[l^{(n)}, u^{(n)})$ has width $\\prod_{i=1}^n P(x_i)$. Output the midpoint $T = (l^{(n)} + u^{(n)}) / 2$ (or binary code of length $\\lceil -\\log_2 \\text{width} \\rceil + 1$ bits).',
+        heading: 'Working Principle: Generating a Tag (Encoding)',
+        paragraphs: [
+          'To encode a sequence $x_1, x_2, \\dots, x_N$, we first arrange the alphabet $\\{a_1, \\dots, a_M\\}$ in an agreed order and compute the cumulative distribution $F_X(k)$, partitioning $[0, 1)$ into disjoint intervals $[F_X(k-1), F_X(k))$ of width $P(a_k)$. Both encoder and decoder start with the full unit interval $[l^{(0)}, u^{(0)}) = [0.0, 1.0)$.',
+          'As each symbol $x_i = a_k$ arrives, we measure the current interval width $r = u^{(i-1)} - l^{(i-1)}$ and shrink the interval to the proportional slice belonging to $a_k$: $l^{(i)} = l^{(i-1)} + r \\cdot F_X(k-1)$ and $u^{(i)} = l^{(i-1)} + r \\cdot F_X(k)$. Note that the width of the interval after $N$ symbols equals the product of the symbol probabilities $\\prod_{i=1}^N P(x_i)$. After the final symbol, any point inside $[l^{(N)}, u^{(N)})$—typically the midpoint $T = (l^{(N)} + u^{(N)}) / 2$—is emitted as the tag.',
         ],
       },
       {
-        heading: 'How Tag Deciphering (Decoding) Works',
-        bullets: [
-          'The decoder begins with $[l^{(0)}, u^{(0)}) = [0, 1)$ and the received tag $T$.',
-          'At step $i$, compute the normalized tag position inside the current interval: $T^* = \\frac{T - l}{u - l}$.',
-          'Find the unique symbol $a_k$ satisfying $F_X(k-1) \\le T^* < F_X(k)$ (equivalently check which subinterval $[l + R \\cdot F_X(k-1), l + R \\cdot F_X(k))$ contains $T$).',
-          'Emit $a_k$, update $[l, u)$ identically to the encoder, and repeat until the known message length (or EOF symbol) is reached.',
+        heading: 'Working Principle: Deciphering the Tag (Decoding)',
+        paragraphs: [
+          'The decoder begins with the same initial interval $[0.0, 1.0)$ and cumulative distribution $F_X$. Because every subsequent subinterval produced by the encoder lies strictly inside the current symbol’s interval, the received tag $T$ itself must fall inside the correct symbol’s subinterval at every step.',
+          'At step $i$, the decoder computes the normalized position of $T$ within the current interval via $T^* = (T - l) / (u - l)$. It then identifies the unique symbol $a_k$ satisfying $F_X(k-1) \\le T^* < F_X(k)$, outputs $a_k$, and updates $[l, u)$ using the exact same equations as the encoder. Because an infinite sequence of trailing symbols could keep narrowing the interval around $T$, the decoder must know when to stop—either via an explicit message length $N$ or a special End-of-Message (`EOF`) symbol.',
+        ],
+      },
+      {
+        heading: 'Binary Code Generation, Efficiency, and Integer Implementation',
+        paragraphs: [
+          'To transmit the tag over a binary channel rather than as a decimal real number, we choose a binary fraction inside $[l^{(N)}, u^{(N)})$. Mathematical analysis proves that truncating the binary representation of the midpoint to $L_T = \\lceil -\\log_2(u^{(N)} - l^{(N)}) \\rceil + 1$ bits always yields a unique binary codeword whose subinterval lies completely inside $[l^{(N)}, u^{(N)})$. Since $-\\log_2 \\prod P(x_i) = -\\sum \\log_2 P(x_i)$, the average length per symbol satisfies $H(S) \\le \\bar{L} < H(S) + 2/N$, approaching entropy as sequence length $N$ grows.',
+          'In real software and hardware, floating-point arithmetic would quickly run out of precision as the interval shrinks after dozens of symbols. Practical implementations solve this with incremental bit transmission (renormalization) and fixed-width integer arithmetic: whenever both $l$ and $u$ lie entirely in the lower half $[0, 0.5)$ (`E1` scaling) or upper half $[0.5, 1)$ (`E2` scaling), the leading bit (`0` or `1`) is emitted immediately and the interval is doubled to restore precision; if the interval straddles $0.5$ inside $[0.25, 0.75)$ (`E3` scaling), it is zoomed around the center and a pending opposite-bit counter is incremented.',
         ],
       },
     ],
     formulas: [
       {
-        name: 'Interval Narrowing Equations (Encoder) & Tag Scaling (Decoder)',
-        latex: 'l^{(n)} = l^{(n-1)} + (u^{(n-1)} - l^{(n-1)}) F_X(k-1), \\qquad u^{(n)} = l^{(n-1)} + (u^{(n-1)} - l^{(n-1)}) F_X(k)',
+        name: 'Interval Narrowing Equations (Encoder) & Tag Rescaling (Decoder)',
+        latex: 'l^{(n)} = l^{(n-1)} + r \\cdot F_X(k-1), \\quad u^{(n)} = l^{(n-1)} + r \\cdot F_X(k), \\quad T^* = \\frac{T - l}{u - l}',
         variables: [
-          { symbol: 'l^{(n)}, u^{(n)}', meaning: 'Lower and upper endpoints after the $n$-th symbol' },
-          { symbol: 'F_X(k-1), F_X(k)', meaning: 'Lower and upper cumulative probabilities of symbol $a_k$' },
-          { symbol: 'T^* = \\frac{T - l}{u - l}', meaning: 'Rescaled tag value used during decoding' },
+          { symbol: 'r', meaning: 'Current interval width $r = u^{(n-1)} - l^{(n-1)}$' },
+          { symbol: 'F_X(k-1), F_X(k)', meaning: 'Lower and upper cumulative probabilities for symbol $a_k$' },
+          { symbol: 'T^*', meaning: 'Rescaled tag position inside $[0, 1)$ checked during decoding' },
         ],
         meaning:
-          'Linearly maps $[0, 1)$ onto the current working interval $[l^{(n-1)}, u^{(n-1)})$ at every step.',
+          'Maps the unit cumulative distribution linearly onto the active subinterval at every encoding and decoding step.',
         example: {
-          problem: 'Encode and decode `"BACBA"` with $P(A)=0.5, P(B)=0.3, P(C)=0.2$ (GTU Winter 2023 Q.2(c)).',
+          problem: 'Encode and decode "BACBA" with $P(A) = 0.5, P(B) = 0.3, P(C) = 0.2$ (GTU Winter 2023 Q.2(c)).',
           steps: [
-            'Base intervals: $A:[0, 0.5)$, $B:[0.5, 0.8)$, $C:[0.8, 1.0)$.',
-            '1. `B`: $[0.5, 0.8)$ ($R=0.3$).',
-            '2. `A`: $[0.5 + 0.3(0), 0.5 + 0.3(0.5)) = [0.5, 0.65)$ ($R=0.15$).',
-            '3. `C`: $[0.5 + 0.15(0.8), 0.5 + 0.15(1.0)) = [0.62, 0.65)$ ($R=0.03$).',
-            '4. `B`: $[0.62 + 0.03(0.5), 0.62 + 0.03(0.8)) = [0.635, 0.644)$ ($R=0.009$).',
-            '5. `A`: $[0.635, 0.635 + 0.009(0.5)) = [0.635, 0.6395)$.',
-            'Midpoint Tag $T = (0.635 + 0.6395)/2 = 0.63725$.',
+            'Base intervals: $A:[0.0, 0.5)$, $B:[0.5, 0.8)$, $C:[0.8, 1.0)$.',
+            '1. `B`: $r = 1.0 \\implies [0.5, 0.8)$.',
+            '2. `A`: $r = 0.3 \\implies [0.5 + 0.3(0),\\ 0.5 + 0.3(0.5)) = [0.5, 0.65)$.',
+            '3. `C`: $r = 0.15 \\implies [0.5 + 0.15(0.8),\\ 0.5 + 0.15(1.0)) = [0.62, 0.65)$.',
+            '4. `B`: $r = 0.03 \\implies [0.62 + 0.03(0.5),\\ 0.62 + 0.03(0.8)) = [0.635, 0.644)$.',
+            '5. `A`: $r = 0.009 \\implies [0.635,\\ 0.635 + 0.009(0.5)) = [0.635, 0.6395)$.',
+            'Midpoint Tag: $T = (0.635 + 0.6395) / 2 = 0.63725$. Decoding $T = 0.63725$ step-by-step recovers `BACBA` cleanly.',
           ],
-          result: 'Final interval $[0.635, 0.6395)$, Tag $T = 0.63725$ (decodes cleanly back to `BACBA`).',
+          result: 'Final interval $[0.635, 0.6395)$, Midpoint Tag $T = 0.63725$.',
         },
       },
     ],
     algorithm: {
       name: 'Arithmetic Encoding & Tag Decoding Procedure',
-      input: 'Message sequence $x_1\\dots x_N$ (or Tag $T$ and $N$), symbol cumulative probabilities $F_X$.',
-      output: 'Final Tag $T \\in [0, 1)$ (or decoded sequence $x_1\\dots x_N$).',
+      input: 'Symbol sequence $x_1\\dots x_N$ (or Tag $T$ and $N$), with cumulative probabilities $F_X$.',
+      output: 'Tag value $T \\in [0, 1)$ (Encoder) or reconstructed sequence $x_1\\dots x_N$ (Decoder).',
       steps: [
-        { text: 'Set $l = 0.0$, $u = 1.0$.', examImportant: true },
-        { text: '**Encode:** For each symbol $x_i = a_k$: let $r = u - l$, update $u = l + r \\cdot F_X(k)$ and $l = l + r \\cdot F_X(k-1)$ (update $u$ before overwriting $l$!).', examImportant: true },
-        { text: 'After last symbol, output midpoint tag $T = (l + u)/2$.', examImportant: true },
-        { text: '**Decode:** Starting from $[0, 1)$, compute $T^* = (T - l)/(u - l)$, find $a_k$ such that $F_X(k-1) \\le T^* < F_X(k)$, emit $a_k$, and update $[l, u)$ identically.', examImportant: true },
+        { text: 'Initialize $l = 0.0$ and $u = 1.0$.', examImportant: true },
+        { text: 'Encode: For each symbol $x_i = a_k$, compute $r = u - l$, then update $u_{\\text{new}} = l + r \\cdot F_X(k)$ and $l_{\\text{new}} = l + r \\cdot F_X(k-1)$ using the previous $l$.', examImportant: true },
+        { text: 'After the last symbol, output the midpoint tag $T = (l + u) / 2$ (or shortest binary fraction in $[l, u)$).', examImportant: true },
+        { text: 'Decode: Starting from $[0.0, 1.0)$, compute $r = u - l$ and $T^* = (T - l) / r$, find $a_k$ such that $F_X(k-1) \\le T^* < F_X(k)$, output $a_k$, and update $[l, u)$ identically for $N$ steps.', examImportant: true },
       ],
       workedExample: {
-        title: 'Decode Tag = 0.128192 for 6 chars, {A:0.4, B:0.3, C:0.2, D:0.1} (GTU Winter 2025 Q.3(c))',
+        title: 'Decode Tag = 0.128192 for 6 characters, {A:0.4, B:0.3, C:0.2, D:0.1} (GTU Winter 2025 Q.3(c))',
         steps: [
-          'Cumulative intervals: $A:[0, 0.4)$, $B:[0.4, 0.7)$, $C:[0.7, 0.9)$, $D:[0.9, 1.0)$.',
-          'Step 1: $0.128192 \\in [0, 0.4) \\implies$ `A`, new $[0, 0.4)$.',
+          'Cumulative subintervals: $A:[0, 0.4)$, $B:[0.4, 0.7)$, $C:[0.7, 0.9)$, $D:[0.9, 1.0)$.',
+          'Step 1: $T^* = 0.128192 \\in [0, 0.4) \\implies$ `A`, new $[0, 0.4)$.',
           'Step 2: $T^* = 0.128192 / 0.4 = 0.32048 \\in [0, 0.4) \\implies$ `A`, new $[0, 0.16)$.',
           'Step 3: $T^* = 0.128192 / 0.16 = 0.8012 \\in [0.7, 0.9) \\implies$ `C`, new $[0.112, 0.144)$.',
           'Step 4: $T^* = (0.128192 - 0.112)/0.032 = 0.506 \\in [0.4, 0.7) \\implies$ `B`, new $[0.1248, 0.1344)$.',
           'Step 5: $T^* = (0.128192 - 0.1248)/0.0096 = 0.35333 \\in [0, 0.4) \\implies$ `A`, new $[0.1248, 0.12864)$.',
           'Step 6: $T^* = (0.128192 - 0.1248)/0.00384 = 0.88333 \\in [0.7, 0.9) \\implies$ `C`, new $[0.127488, 0.128256)$.',
         ],
-        result: 'Decoded sequence: `AACBAC`.',
+        result: 'Decoded 6-character sequence: `AACBAC`.',
       },
     },
     quickRevisionNotes: [
-      'CRITICAL EXAM TIP: Always compute $r = u - l$ and update BOTH $l$ and $u$ using the OLD $l$!',
-      'Notice in 2025 Q.3(c) `0.128192` decodes cleanly to `AACBAC`, and in 2025 Q.3 OR(c) `ABCABD` gives $[0.250432, 0.250720)$ with midpoint $0.250576$!',
-      'To decode reliably, remember you need either the message length $N$ or a special End-of-File (`EOF`) symbol.',
+      'Always compute $r = u - l$ first and update both $l$ and $u$ using the old value of $l$.',
+      'Tag decoding requires either the known message length $N$ or an explicit `EOF` symbol to terminate.',
+      'For GTU 2025 Q.3: `0.128192` decodes to `AACBAC`, and `ABCABD` encodes to $[0.250432, 0.250720)$ with tag $0.250576$.',
     ],
   },
   {
@@ -1094,62 +1282,73 @@ export const TOPICS_PART_1: Topic[] = [
     visualTitle: 'Interactive Huffman vs. Arithmetic Efficiency & Bit-Budget Visual',
     introduction: {
       whatItIs:
-        'Huffman coding and Arithmetic coding are the two flagship statistical entropy coders. Comparing their efficiency, speed, memory footprint, and adaptability is a classic GTU exam topic.',
+        'Huffman coding and Arithmetic coding are the two foundational statistical entropy coding techniques in data compression, differing fundamentally in whether symbols are coded individually or jointly as a single sequence interval.',
       purpose:
-        'Selecting the right entropy coder requires balancing coding efficiency on skewed/adaptive sources against hardware speed and patent/implementation complexity.',
+        'Comparing their coding efficiency, computational speed, adaptability, and error sensitivity enables engineers to choose the best entropy coder for a given compression standard or hardware constraint.',
       whyInCompression:
-        'While Huffman coding is simpler and faster on general CPUs, Arithmetic coding overcomes Huffman’s integer-bit-per-symbol limitation and naturally integrates with dynamic context models.',
+        'While Huffman coding excels in speed and simplicity, Arithmetic coding eliminates Huffman’s integer-bit-per-symbol overhead and integrates effortlessly with dynamic context models—making their comparison a recurring 4-mark and 7-mark GTU examination question.',
       beginnerAnalogy:
-        'Huffman coding sells snacks individually (minimum 1 coin per candy even if a candy costs 0.1 coins); Arithmetic coding totals your whole shopping basket first and charges you one exact combined bill!',
+        'Huffman coding is like paying for each grocery item individually rounded up to the nearest whole rupee, whereas Arithmetic coding adds all items into one shopping cart and settles the exact combined bill at the end.',
     },
     definitions: [
       {
         term: 'Coding Redundancy',
         definition:
-          'The difference $\\bar{L} - H(S)$ between a coder’s average bits per symbol and the source’s Shannon entropy; smaller redundancy implies higher compression efficiency.',
-        keywords: ['average length minus entropy', 'redundancy', 'coding efficiency'],
+          'Coding redundancy is the excess average bit length $\\bar{L} - H(S)$ spent by an entropy coder above the source’s Shannon entropy $H(S)$. Lower coding redundancy indicates that the coder packs symbols more tightly toward the theoretical lossless compression limit.',
+        keywords: ['excess bits', 'entropy gap', 'coding efficiency', 'redundancy'],
+      },
+      {
+        term: 'Extended Source Blocking',
+        definition:
+          'Extended source blocking is a workaround used in Huffman coding where $k$ consecutive source symbols are grouped into super-symbols (creating an extended alphabet of size $M^k$) so the $1$-bit overhead spreads across $k$ symbols. Although this reduces redundancy to $< 1/k$ bits/symbol, the Huffman table size grows exponentially as $M^k$.',
+        keywords: ['blocking', 'super-symbols', 'exponential table growth', 'Huffman workaround'],
       },
     ],
     theory: [
       {
-        heading: 'Detailed Comparison: Huffman Coding vs. Arithmetic Coding',
+        heading: 'Structural Comparison: Symbol-Level vs. Sequence-Level Coding',
+        paragraphs: [
+          'The fundamental distinction between Huffman coding and Arithmetic coding lies in their unit of mapping. Huffman coding maps every individual source symbol to a distinct integer-length binary codeword. Because no codeword can be shorter than $1$ bit, Huffman coding incurs noticeable coding redundancy whenever one symbol has a very high probability or when symbol probabilities are not exact negative powers of two ($2^{-k}$).',
+          'Arithmetic coding avoids integer codeword lengths altogether by mapping the entire message sequence into a single subinterval of $[0, 1)$. Effectively, a frequent symbol contributes only $-\\log_2 P(x)$ fractional bits to the total precision width of the interval, with at most $2$ extra termination bits shared across the entire message of length $N$.',
+        ],
         table: {
           headers: ['Criterion', 'Huffman Coding', 'Arithmetic Coding'],
           rows: [
-            ['Mapping Unit', 'Maps each individual symbol to an integer-length binary codeword', 'Maps the entire message sequence to a single real-number subinterval / tag in $[0,1)$'],
-            ['Minimum Bits per Symbol', 'At least 1 bit per symbol (unless blocking multiple symbols together)', 'Can use fractional bits per symbol (e.g., 0.15 bits/symbol for skewed binary sources)'],
-            ['Optimality & Entropy Gap', '$H(S) \\le \\bar{L} < H(S) + 1$ (noticeable loss when $p_{\\max} \\to 1$)', 'Approaches $H(S)$ arbitrarily closely as sequence length grows: $\\bar{L} \\le H(S) + 2/n$'],
-            ['Separation of Model & Coder', 'Tightly coupled: changing probabilities requires rebuilding or updating a tree', 'Completely decoupled: probability table can change dynamically at every single step'],
-            ['Speed & Complexity', 'Very fast (simple lookup table for decoding)', 'Slower (requires multiplications/divisions or bit-renormalization arithmetic)'],
-            ['Error Propagation', 'Resynchronizes quickly in many cases', 'High sensitivity: a bit error can corrupt the rest of the decoded stream'],
-            ['Termination / Length Knowledge', 'Self-delimiting per codeword', 'Requires explicit symbol count or an End-of-Message (EOF) symbol'],
-            ['Notable Uses', 'DEFLATE (ZIP/PNG), Baseline JPEG, MP3/AAC', 'JPEG2000 (MQ-coder), H.264/H.265 (CABAC), PPM, JBIG'],
+            ['Mapping Unit', 'Maps each single symbol to an integer-bit codeword', 'Maps the entire message sequence to one interval/tag in $[0,1)$'],
+            ['Minimum Bits per Symbol', 'At least $1$ bit/symbol (unless blocking symbols)', 'Can allocate fractional bits ($< 1$ bit/symbol directly)'],
+            ['Efficiency / Entropy Gap', '$H(S) \\le \\bar{L} < H(S) + p_{\\max} + 0.086$', '$H(S) \\le \\bar{L} < H(S) + 2/N$ (arbitrarily close to $H$)'],
+            ['Model and Coder Separation', 'Tightly coupled; changing probabilities alters the tree', 'Completely decoupled; probabilities can adapt per symbol'],
+            ['Execution Speed', 'Very fast decoding using simple lookup tables', 'Higher CPU cost (multiplications or bit-renormalization)'],
+            ['Error Sensitivity', 'Often resynchronizes after a few codewords', 'High sensitivity; a single bit error can corrupt the rest'],
+            ['Message Termination', 'Self-delimiting per codeword', 'Requires explicit message length $N$ or an `EOF` symbol'],
+            ['Standard Applications', 'DEFLATE (ZIP/PNG), Baseline JPEG, MP3, AAC', 'JPEG2000 (MQ), H.264/H.265 (CABAC), PPM, CALIC, JBIG'],
           ],
         },
       },
       {
-        heading: 'When Huffman Matches vs. Trails Arithmetic Coding',
-        bullets: [
-          'Huffman achieves **zero coding redundancy** ONLY when every symbol probability is an exact negative power of $2$ ($2^{-k}$, e.g., $0.5, 0.25, 0.25$).',
-          'For small alphabets with a dominant symbol (e.g., binary source with $P(0)=0.95, P(1)=0.05$, $H=0.286$ bits), single-symbol Huffman requires $1.0$ bit/symbol ($3.5\\times$ worse than entropy!), whereas Arithmetic coding achieves $\\approx 0.29$ bits/symbol without blocking.',
+        heading: 'Why Huffman Trails on Skewed Sources and How Significance Differs',
+        paragraphs: [
+          'Huffman coding achieves zero coding redundancy only in the ideal case where every symbol probability is an exact power of $2^{-k}$ (such as $0.5, 0.25, 0.25$). By contrast, consider a skewed binary source where $P(0) = 0.95$ and $P(1) = 0.05$. Its Shannon entropy is $H = 0.286$ bits/symbol. Single-symbol Huffman must assign `0` ($1$ bit) and `1` ($1$ bit), yielding $\\bar{L} = 1.0$ bit/symbol—more than three times the theoretical entropy! While blocking $k$ symbols together helps Huffman approach entropy, the codebook grows exponentially ($2^k$). Arithmetic coding achieves $\\approx 0.29$ bits/symbol directly without exponential tables.',
+          'Nevertheless, both algorithms remain vital in engineering practice. Huffman coding is indispensable when decoding speed, simplicity, and low latency matter—such as in `ZIP`, `PNG`, Baseline `JPEG`, and `MP3/AAC`. Arithmetic coding is preferred when maximum compression efficiency is critical or when adaptive context probabilities change continuously at every symbol, as in `PPM`, `CALIC`, `JPEG2000`, and `H.264/H.265 CABAC`.',
         ],
       },
     ],
     formulas: [
       {
-        name: 'Theoretical Average Length Bounds',
+        name: 'Theoretical Average Codeword Length Bounds',
         latex: '\\text{Huffman: } H(S) \\le \\bar{L}_H < H(S) + p_{\\max} + 0.086, \\qquad \\text{Arithmetic: } H(S) \\le \\bar{L}_A < H(S) + \\frac{2}{N}',
         variables: [
-          { symbol: 'p_{\\max}', meaning: 'Largest symbol probability in the alphabet' },
-          { symbol: 'N', meaning: 'Length of the encoded sequence' },
+          { symbol: 'p_{\\max}', meaning: 'Largest individual symbol probability in the alphabet' },
+          { symbol: 'N', meaning: 'Total number of symbols in the encoded message' },
         ],
         meaning:
-          'Shows mathematically why Huffman degrades when $p_{\\max}$ is large (near 1) while Arithmetic’s overhead $2/N$ vanishes with longer messages.',
+          'Demonstrates mathematically why Huffman loses efficiency when $p_{\\max}$ approaches $1$, whereas Arithmetic overhead $2/N$ vanishes for long sequences.',
       },
     ],
     quickRevisionNotes: [
-      'Memorize 6+ crisp comparison points: Mapping unit, Bits/symbol, Entropy gap, Model-Coder separation, Speed, Termination (EOF/length).',
-      'Always illustrate the $P(A)=0.95$ example to prove why Arithmetic beats single-symbol Huffman on skewed sources.',
+      'Huffman maps symbols individually ($\\ge 1$ bit/symbol); Arithmetic maps the whole sequence into a tag in $[0, 1)$.',
+      'Always illustrate the $P(0) = 0.95$ skewed-source example in 7-mark comparison questions.',
+      'Arithmetic coding decouples modeling and coding cleanly, making it the natural partner for adaptive context models.',
     ],
   },
 ];

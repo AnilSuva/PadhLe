@@ -44,6 +44,15 @@ export const RootLayout: React.FC = () => {
 
       <footer className="border-t border-slate-200 bg-white/70 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/70">
         GTU Engineering Study Hub • Syllabus-mapped PYQ notes, interactive visualizations &amp; model answers.
+        <span className="mx-2">•</span>
+        <a
+          href="https://www.anilsuva.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+        >
+          connect dev.
+        </a>
       </footer>
     </div>
   );

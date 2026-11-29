@@ -13,25 +13,25 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t1-1'],
     tags: ['comparison'],
     modelAnswer: {
-      summaryBadge: '3 Marks — Concise Definition + 5-Point Comparison Table',
+      summaryBadge: '3 Marks — Clear Definitions + 5-Point Comparison Table',
       sections: [
         {
           heading: 'Definitions',
-          bullets: [
-            '**Lossless Compression:** Compresses data by removing statistical redundancy so that decompression recovers the **exact bit-for-bit original** ($X = \\hat{X}$).',
-            '**Lossy Compression:** Achieves higher compression by permanently discarding perceptually less important details, producing a close approximation ($\\hat{X} \\approx X$).',
+          paragraphs: [
+            '**Lossless Compression** is a reversible data compression technique that reduces file size solely by removing statistical or structural redundancy. After decompression, the reconstructed data is bit-for-bit identical to the original input ($X = \\hat{X}$).',
+            '**Lossy Compression** is an irreversible compression technique that achieves higher compression ratios by permanently discarding details that lie below human perceptual sensitivity. The decompressed output is a close approximation of the original ($\\hat{X} \\approx X$).',
           ],
         },
         {
-          heading: 'Key Differences',
+          heading: 'Key Differences Between Lossless and Lossy Compression',
           table: {
-            headers: ['Basis', 'Lossless Compression', 'Lossy Compression'],
+            headers: ['Parameter', 'Lossless Compression', 'Lossy Compression'],
             rows: [
-              ['Information Loss', 'Zero loss; completely reversible', 'Some information permanently discarded; irreversible'],
-              ['Compression Ratio', 'Moderate (typically 1.5:1 to 4:1)', 'High to very high (10:1 to 100:1+)'],
-              ['Reconstruction Quality', 'Identical to original input', 'Approximate; measured via MSE / SNR / PSNR'],
-              ['Applications', 'Text, source code, executables, medical DICOM', 'Photos (JPEG), audio (MP3/AAC), video (H.264)'],
-              ['Techniques', 'Huffman, Arithmetic, LZ77, LZ78, LZW, BWT', 'Scalar/Vector Quantization, DCT JPEG, MPEG'],
+              ['Information Loss', 'Zero information loss; completely reversible', 'Permanent loss of minor details; irreversible'],
+              ['Compression Ratio', 'Moderate (typically $1.5:1$ to $4:1$)', 'High to very high ($10:1$ to $100:1$ or more)'],
+              ['Reconstruction Quality', 'Exact bit-for-bit copy ($X = \\hat{X}$)', 'Approximate output evaluated using $MSE$, $SNR$, $PSNR$'],
+              ['Standard Algorithms', 'Huffman, Arithmetic, LZ77, LZ78, LZW, BWT, JPEG-LS', 'Scalar/Vector Quantization, DCT JPEG, MP3, AAC, MPEG'],
+              ['Typical Applications', 'Text, source code, executables, banking & medical DICOM', 'Digital photographs, streaming audio, movies, video calls'],
             ],
           },
         },
@@ -50,29 +50,32 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t1-4'],
     tags: ['theory', 'diagram', 'example'],
     modelAnswer: {
-      summaryBadge: '4 Marks — Definition, k-th Order Formulation, Example & Application',
+      summaryBadge: '4 Marks — Definition, k-th Order Formula, Working & Binary Image Example',
       sections: [
         {
-          heading: 'Definition',
+          heading: '1. Definition and Mathematical Formulation',
           paragraphs: [
-            'A **Markov Model** is a statistical source model used in data compression where the probability of the next symbol depends only on a finite window of $k$ immediately preceding symbols (called the **state** or **context**), rather than the entire past history.',
+            'A **Markov Model** is a state-based statistical source model used in data compression where the probability of the next generated symbol depends only on a finite window of $k$ immediately preceding symbols (known as the current state or context), rather than the entire earlier history.',
           ],
           latexLines: [
             'P(x_n \\mid x_{n-1}, x_{n-2}, \\dots, x_1) = P(x_n \\mid x_{n-1}, \\dots, x_{n-k})',
           ],
         },
         {
-          heading: 'Key Properties & Types',
+          heading: '2. Working Principle and Characteristics',
+          paragraphs: [
+            'Real-world files rarely consist of independent symbols; adjacent characters in text or neighboring pixels in an image are strongly correlated. In a **first-order Markov model** ($k = 1$) over an alphabet of size $M$, each distinct previous symbol defines a state $S_i$, and transition probabilities $P(a_j \\mid S_i)$ guide the entropy coder.',
+          ],
           bullets: [
-            '**First-Order Markov Model ($k=1$):** Next symbol depends only on the single preceding symbol $x_{n-1}$. For an alphabet of size $M$, there are $M$ states and transition probabilities $P(a_j \\mid a_i)$.',
-            '**$k$-th Order Markov Model:** Captures longer correlations (e.g., `"qu"` predicting `"i/e"` in English), using up to $M^k$ states.',
-            '**Why Effective:** Conditioning on context reduces conditional entropy ($H(X_n \\mid X_{n-1}) \\le H(X_n)$), enabling tighter Huffman or Arithmetic codes per state.',
+            'Entropy Reduction: Conditioning on context satisfies $H_{\\text{Markov}} = \\sum_i P(S_i) H(X \\mid S_i) \\le H_0$, allowing tighter Huffman or Arithmetic coding per state.',
+            'Higher-Order Models: A $k$-th order Markov model captures longer dependencies (such as `"qu"` predicting `"i"` or `"e"` in English), though state count grows exponentially as $M^k$.',
+            'Interactive Diagram Note: The two-state Markov diagram below illustrates transitions between White ($W$) and Black ($B$) pixel states along with stationary probabilities $\\pi_W, \\pi_B$.',
           ],
         },
         {
-          heading: 'Example (Binary Facsimile Pixels)',
+          heading: '3. Worked Example (Binary Facsimile Document)',
           paragraphs: [
-            'In a black-and-white scanned document, pixels appear in long White ($W$) or Black ($B$) runs: $P(W \\mid W) = 0.95$, $P(B \\mid W) = 0.05$, $P(B \\mid B) = 0.80$, $P(W \\mid B) = 0.20$. Using a 2-state Markov model reduces entropy significantly compared to treating pixels as independent.',
+            'Consider a black-and-white scanned document with $P(W) = 0.8$ and $P(B) = 0.2$. Because pixels appear in long horizontal runs, transition probabilities are heavily skewed: $P(W \\mid W) = 0.95, P(B \\mid W) = 0.05$ and $P(B \\mid B) = 0.80, P(W \\mid B) = 0.20$. Treating pixels as independent gives zero-order entropy $H_0 = 0.7219\\text{ bpp}$, whereas the first-order Markov model reduces entropy to $H_{\\text{Markov}} = 0.8(0.2864) + 0.2(0.7219) = 0.3735\\text{ bpp}$—nearly $48\\%$ lower.',
           ],
         },
       ],
@@ -91,42 +94,58 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t2-1'],
     tags: ['tree', 'algorithm', 'example'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Intro, Algorithm, Worked Tree Example, Min-Variance Definition & Conclusion',
+      summaryBadge: '7 Marks — Definition, Algorithm, Min-Variance Definition & Complete Worked Example',
       sections: [
         {
-          heading: '1. Introduction & Definition',
+          heading: '1. Introduction and Definition of Huffman Coding',
           paragraphs: [
-            '**Huffman Coding** (David A. Huffman, 1952) is an optimal, greedy, variable-length **prefix-free** entropy coding technique that assigns shorter binary codewords to high-probability symbols and longer codewords to low-probability symbols.',
-            '**Minimum Variance Huffman Code:** When ties occur between a newly merged composite node and existing nodes of equal probability, placing the **newly merged node as high as possible** in the ordered list produces a Huffman tree with the exact same minimum average length $\\bar{L}$ but the **smallest variance $\\sigma^2$ in codeword lengths**, preventing sudden bit-rate spikes.',
+            '**Huffman Coding** (developed by David A. Huffman in 1952) is an optimal, greedy, variable-length **prefix-free** entropy coding algorithm. It assigns shorter binary codewords to frequently occurring symbols and longer codewords to rarer symbols, guaranteeing that no codeword is a prefix of any other so that encoded bitstreams decode instantaneously.',
+            'For any discrete memoryless source with entropy $H(S)$, Huffman coding produces the minimum expected codeword length $\\bar{L}$ achievable by any symbol-by-symbol prefix code, satisfying $H(S) \\le \\bar{L} < H(S) + 1$.',
           ],
         },
         {
           heading: '2. Huffman Tree Construction Algorithm',
           bullets: [
-            'List all source symbols in descending order of probabilities.',
-            'Select the **two nodes with the smallest probabilities** and merge them into a new parent node whose probability equals their sum.',
-            'Assign branch label `0` to one edge (e.g., upper/left) and `1` to the other edge (lower/right).',
-            'Reinsert the merged node into the sorted list (for Minimum Variance, place it **above** any equal-probability nodes).',
-            'Repeat merging until a single root node with probability $1.0$ remains. Read each symbol’s codeword from root to leaf.',
+            '1. List all $M$ source symbols as leaf nodes sorted in descending order of occurrence probability.',
+            '2. Identify the two nodes having the smallest probabilities and merge them into a new composite parent node whose probability equals their sum.',
+            '3. Assign bit `0` to one branch (for instance, the upper/left child) and bit `1` to the other branch (the lower/right child).',
+            '4. Insert the merged composite node back into the sorted probability list.',
+            '5. Repeat Steps 2–4 until only a single root node with probability $1.0$ remains. Finally, read each symbol’s codeword by tracing branch bits from the root down to its leaf.',
           ],
         },
         {
-          heading: '3. Worked Example',
+          heading: '3. Definition of Minimum Variance Huffman Codes',
+          paragraphs: [
+            'A **Minimum Variance Huffman Code** is a valid Huffman code constructed when probability ties arise during merging, obtained by consistently placing each newly combined composite node **as high as possible** above existing single symbols of equal probability in the ordered list. Although all valid tie-breaking choices yield the exact same minimum expected length $\\bar{L}$, placing merged nodes highest prevents deep subtrees and minimizes codeword length variance ($\\sigma^2 = \\sum p_i (l_i - \\bar{L})^2$), stabilizing output bit rates for fixed-rate transmission buffers.',
+          ],
+        },
+        {
+          heading: '4. Worked Example (Minimum Variance Construction)',
           paragraphs: [
             'Consider source $S = \\{a_1, a_2, a_3, a_4, a_5\\}$ with probabilities $P = \\{0.40, 0.20, 0.20, 0.10, 0.10\\}$:',
           ],
           bullets: [
-            'Step 1: Merge $a_4(0.10)$ & $a_5(0.10) \\to N_1(0.20)$.',
-            'Step 2 (Minimum Variance Tie-Break at $0.20$): Place $N_1(0.20)$ **above** $a_2(0.20)$ and $a_3(0.20)$, so merge $a_2(0.20)$ & $a_3(0.20) \\to N_2(0.40)$.',
-            'Step 3: Remaining weights are $a_1(0.40)$, $N_2(0.40)$, and $N_1(0.20)$. Merge the two smallest ($N_1(0.20)$ and $a_1(0.40)$) $\\to N_3(0.60)$, then merge $N_2(0.40)$ & $N_3(0.60) \\to 1.00$.',
-            'Final Min-Variance Codes: $a_1: \\text{`10`}$ (2), $a_2: \\text{`00`}$ (2), $a_3: \\text{`01`}$ (2), $a_4: \\text{`110`}$ (3), $a_5: \\text{`111`}$ (3).',
-            'Average length $\\bar{L} = 0.4(2)+0.2(2)+0.2(2)+0.1(3)+0.1(3) = 2.20$ bits/symbol (Entropy $H = 2.122$ bits/symbol, efficiency $= 96.5\\%$). Notice lengths are tightly clustered in $\\{2, 3\\}$ rather than $\\{1, 2, 3, 4, 4\\}$!',
+            'Step 1: Combine the two smallest symbols $a_4(0.10)$ and $a_5(0.10)$ into $N_1(0.20)$ (assigning $a_4 \\to$ `0`, $a_5 \\to$ `1` below $N_1$).',
+            'Step 2 (Minimum-Variance Tie-Break at $0.20$): List becomes $[a_1(0.40), N_1(0.20), a_2(0.20), a_3(0.20)]$. Because $N_1$ is placed highest in the $0.20$ tie, merge $a_2(0.20)$ and $a_3(0.20)$ into $N_2(0.40)$ ($a_2 \\to$ `0`, $a_3 \\to$ `1`).',
+            'Step 3 (Tie-Break at $0.40$): List becomes $[N_2(0.40), a_1(0.40), N_1(0.20)]$. Placing merged node $N_2$ above $a_1$, merge the two smallest remaining nodes $a_1(0.40)$ and $N_1(0.20)$ into $N_3(0.60)$ ($a_1 \\to$ `0`, $N_1 \\to$ `1`).',
+            'Step 4: Merge $N_2(0.40)$ (branch `0`) and $N_3(0.60)$ (branch `1`) to form Root($1.00$).',
           ],
+          table: {
+            headers: ['Symbol', 'Probability $p_i$', 'Min-Variance Codeword', 'Length $l_i$', '$p_i \\cdot l_i$'],
+            rows: [
+              ['$a_1$', '0.40', '`10`', '2', '0.80'],
+              ['$a_2$', '0.20', '`00`', '2', '0.40'],
+              ['$a_3$', '0.20', '`01`', '2', '0.40'],
+              ['$a_4$', '0.10', '`110`', '3', '0.30'],
+              ['$a_5$', '0.10', '`111`', '3', '0.30'],
+            ],
+          },
         },
         {
-          heading: '4. Conclusion',
+          heading: '5. Performance Verification & Conclusion',
           paragraphs: [
-            'Huffman coding guarantees $H(S) \\le \\bar{L} < H(S) + 1$, is instantaneously decodable (prefix-free), and minimum-variance tie-breaking ensures smooth codeword lengths ideal for fixed-rate communication buffers.',
+            '**Performance Verification:** Expected code length $\\bar{L} = 0.80 + 0.40 + 0.40 + 0.30 + 0.30 = 2.20$ bits/symbol, Source Entropy $H(S) = 2.1219$ bits/symbol, and Efficiency $\\eta = (2.1219 / 2.20) \\times 100\\% = 96.45\\%$. Codeword lengths are tightly clustered in $\\{2, 3\\}$ with variance $\\sigma^2 = 0.16$, whereas keeping merged nodes lowest yields lengths $[1, 2, 3, 4, 4]$ with the same $\\bar{L} = 2.20$ but much higher variance $\\sigma^2 = 1.36$. (Use the interactive tree builder below to toggle Minimum Variance on this exact preset.)',
+            'Huffman coding guarantees optimal instantaneous symbol-by-symbol compression, while the Minimum Variance tie-breaking rule ensures smooth, predictable codeword lengths ideal for practical hardware and communication systems.',
           ],
         },
       ],
@@ -149,12 +168,15 @@ export const QUESTIONS_2023: PYQQuestion[] = [
       sections: [
         {
           heading: 'Major Applications of Huffman Coding',
+          paragraphs: [
+            'Huffman coding serves as the fast lossless entropy-coding backend across numerous text, image, and audio compression standards:',
+          ],
           bullets: [
-            '**Text & General File Compression:** Used in **DEFLATE** (`ZIP`, `gzip`), UNIX `pack`/`compact`, and **bzip2** (final entropy stage after BWT + MTF).',
-            '**Lossless Image & Document Compression:** Used in **PNG** (via DEFLATE), **Old JPEG Lossless** (coding prediction residuals), and **CCITT Group 3/4 Fax** (Modified Huffman for run lengths).',
-            '**Lossy Image Compression:** **Baseline JPEG** uses Huffman tables to encode quantized DC differences and AC `(run-length, size)` tokens.',
-            '**Audio Compression:** **MP3** (MPEG-1 Layer III) and **AAC** use multiple static Huffman codebooks to compress quantized MDCT spectral coefficients.',
-            '**Network & Web Formats:** HTTP compression (`gzip`), PDF stream encoding (`FlateDecode`), and archive installers.',
+            'Text and General File Archivers: Used in DEFLATE (`ZIP`, `gzip`, `7-Zip`), classic UNIX `pack` and `compact` utilities, and `bzip2` (final stage after BWT and MTF).',
+            'Lossless Image and Document Compression: Used in PNG (via DEFLATE), the Old JPEG Lossless standard (for encoding spatial prediction residuals), and CCITT Group 3/4 facsimile machines (Modified Huffman run-length tables).',
+            'Lossy Image Compression: Baseline DCT JPEG uses Huffman tables to encode quantized DC differences and AC `(run-length, size)` pairs.',
+            'Perceptual Audio Compression: MP3 (MPEG-1 Layer III) and AAC use multiple specialized Huffman codebooks to compress quantized MDCT spectral coefficients.',
+            'Web and Document Transport: Applied inside HTTP content compression (`gzip`) and PDF object streams (`FlateDecode`).',
           ],
         },
       ],
@@ -172,20 +194,26 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t2-8'],
     tags: ['comparison'],
     modelAnswer: {
-      summaryBadge: '4 Marks — Comprehensive 7-Point Comparison Table',
+      summaryBadge: '4 Marks — Core Distinction + 7-Row Technical Comparison Table',
       sections: [
         {
-          heading: 'Huffman Coding vs. Arithmetic Coding',
+          heading: 'Overview',
+          paragraphs: [
+            'Both Huffman coding and Arithmetic coding are lossless statistical entropy coders, but they differ fundamentally in their unit of encoding: Huffman assigns an integer-length binary codeword to each individual symbol, whereas Arithmetic coding maps an entire sequence of symbols into a single fractional subinterval of $[0, 1)$.',
+          ],
+        },
+        {
+          heading: 'Comparison Between Huffman Coding and Arithmetic Coding',
           table: {
-            headers: ['Feature', 'Huffman Coding', 'Arithmetic Coding'],
+            headers: ['Criterion', 'Huffman Coding', 'Arithmetic Coding'],
             rows: [
-              ['Coding Approach', 'Assigns a distinct integer-length binary codeword to each individual symbol', 'Maps the entire message into a single fractional subinterval / tag in $[0, 1)$'],
-              ['Minimum Code Length', 'At least $1$ bit per symbol (inefficient when one symbol has $P \\approx 0.9$)', 'Can assign fractional bits per symbol ($<1$ bit/symbol without blocking)'],
-              ['Entropy Bound', '$H(S) \\le \\bar{L} < H(S) + 1$', '$H(S) \\le \\bar{L} < H(S) + 2/N$ (approaches entropy closely)'],
-              ['Model & Coder Coupling', 'Tightly coupled: changing probabilities requires rebuilding or updating tree', 'Cleanly separated: probabilities can adapt on every symbol effortlessly'],
-              ['Speed & Implementation', 'Faster; simple lookup tables', 'Slightly slower; requires interval scaling / arithmetic ops'],
-              ['Termination', 'Self-delimiting per codeword', 'Needs explicit message length or an EOF symbol'],
-              ['Standards', 'ZIP, PNG, Baseline JPEG, MP3/AAC', 'JPEG2000 (MQ), H.264/HEVC (CABAC), PPM, JBIG'],
+              ['Coding Approach', 'Assigns a distinct integer-length codeword per symbol', 'Maps the entire message to one real-number tag in $[0, 1)$'],
+              ['Minimum Code Length', 'At least $1$ bit/symbol (unless grouping symbols into blocks)', 'Allocates fractional bits ($< 1$ bit/symbol directly)'],
+              ['Entropy Bound', '$H(S) \\le \\bar{L} < H(S) + p_{\\max} + 0.086$', '$H(S) \\le \\bar{L} < H(S) + 2/N$ (approaches $H(S)$ closely)'],
+              ['Skewed Sources ($P \\approx 0.95$)', 'High coding redundancy unless blocking is used', 'Near-optimal without exponential codebook growth'],
+              ['Model–Coder Separation', 'Coupled; changing probabilities requires rebuilding the tree', 'Completely decoupled; adapts probabilities per symbol easily'],
+              ['Speed and Complexity', 'Very fast decoding via lookup tables', 'Higher computational cost (interval scaling/multiplication)'],
+              ['Termination & Uses', 'Self-delimiting codewords; used in ZIP, PNG, JPEG, MP3', 'Needs length $N$ or `EOF`; used in JPEG2000, CABAC, PPM'],
             ],
           },
         },
@@ -204,46 +232,52 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t2-7'],
     tags: ['calculation', 'algorithm', 'diagram'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Definition, CDF Setup, Step-by-Step Encoding + Tag Decoding',
+      summaryBadge: '7 Marks — Definition, Formulas, Step-by-Step Encoding & Tag Decoding of "BACBA"',
       sections: [
         {
-          heading: '1. Definition & Initial Subintervals',
+          heading: '1. Definition of Arithmetic Coding',
           paragraphs: [
-            '**Arithmetic Coding** is an entropy coding technique that encodes an entire sequence of source symbols into a single real-number fraction (**Tag**) inside a progressively narrowed subinterval of $[0, 1)$, achieving bit rates arbitrarily close to Shannon entropy.',
-            'Given $P(A)=0.5$, $P(B)=0.3$, $P(C)=0.2$, cumulative base intervals are: **$A: [0.0, 0.5)$**, **$B: [0.5, 0.8)$**, **$C: [0.8, 1.0)$**.',
+            '**Arithmetic Coding** is a statistical lossless entropy coding technique that represents an entire message sequence as a single real-number fraction (called a **Tag**) inside a progressively narrowed subinterval of $[0, 1)$. Unlike Huffman coding, it allocates fractional bits per symbol without requiring symbol blocking and achieves an average rate arbitrarily close to Shannon entropy.',
           ],
         },
         {
-          heading: '2. Encoding "BACBA" ($l^{(n)} = l + r \\cdot F_{k-1},\\ u^{(n)} = l + r \\cdot F_k$)',
+          heading: '2. Given Values, Cumulative Intervals & Formulas',
+          paragraphs: [
+            '**Given:** Alphabet $\\{A, B, C\\}$ with $P(A) = 0.5$, $P(B) = 0.3$, $P(C) = 0.2$, and input message `"BACBA"` ($N = 5$). Cumulative base subintervals on $[0, 1)$ are: $A: [0.0,\\ 0.5)$, $B: [0.5,\\ 0.8)$, and $C: [0.8,\\ 1.0)$.',
+            '**Formulas:** Starting from $[l^{(0)}, u^{(0)}) = [0.0,\\ 1.0)$, each encoding step computes $r = u - l$, $l_{\\text{new}} = l + r \\cdot F_X(k-1)$, and $u_{\\text{new}} = l + r \\cdot F_X(k)$. Decoding computes $T^* = (T - l) / r$ and matches $F_X(k-1) \\le T^* < F_X(k)$.',
+          ],
+        },
+        {
+          heading: '3. Encoding "BACBA" (Step-by-Step Calculation)',
           table: {
             headers: ['Step', 'Symbol', 'Range $r = u - l$', 'New Lower $l$', 'New Upper $u$', 'Interval $[l, u)$'],
             rows: [
               ['0', 'Init', '1.0', '0.0', '1.0', '$[0.0,\\ 1.0)$'],
-              ['1', '`B` $[0.5, 0.8)$', '1.0', '$0 + 1(0.5) = 0.5$', '$0 + 1(0.8) = 0.8$', '$[0.5,\\ 0.8)$'],
-              ['2', '`A` $[0.0, 0.5)$', '0.3', '$0.5 + 0.3(0) = 0.5$', '$0.5 + 0.3(0.5) = 0.65$', '$[0.5,\\ 0.65)$'],
+              ['1', '`B` $[0.5, 0.8)$', '1.0', '$0 + 1.0(0.5) = 0.5$', '$0 + 1.0(0.8) = 0.8$', '$[0.5,\\ 0.8)$'],
+              ['2', '`A` $[0.0, 0.5)$', '0.3', '$0.5 + 0.3(0.0) = 0.5$', '$0.5 + 0.3(0.5) = 0.65$', '$[0.5,\\ 0.65)$'],
               ['3', '`C` $[0.8, 1.0)$', '0.15', '$0.5 + 0.15(0.8) = 0.62$', '$0.5 + 0.15(1.0) = 0.65$', '$[0.62,\\ 0.65)$'],
               ['4', '`B` $[0.5, 0.8)$', '0.03', '$0.62 + 0.03(0.5) = 0.635$', '$0.62 + 0.03(0.8) = 0.644$', '$[0.635,\\ 0.644)$'],
-              ['5', '`A` $[0.0, 0.5)$', '0.009', '$0.635 + 0.009(0) = 0.635$', '$0.635 + 0.009(0.5) = 0.6395$', '$[0.635,\\ 0.6395)$'],
+              ['5', '`A` $[0.0, 0.5)$', '0.009', '$0.635 + 0.009(0.0) = 0.635$', '$0.635 + 0.009(0.5) = 0.6395$', '$[0.635,\\ 0.6395)$'],
             ],
           },
           paragraphs: [
-            '**Transmitted Tag (Midpoint):** $T = \\frac{0.635 + 0.6395}{2} = \\mathbf{0.63725}$.',
+            '**Encoded Output:** Final interval $= [0.635,\\ 0.6395)$. Choosing the interval midpoint yields **Tag** $T = \\frac{0.635 + 0.6395}{2} = 0.63725$.',
           ],
         },
         {
-          heading: '3. Decoding Tag $T = 0.63725$ (5 Symbols)',
+          heading: '4. Decoding Tag $T = 0.63725$ ($N = 5$ Symbols)',
           table: {
-            headers: ['Step', 'Current $[l, u)$', 'Scaled $T^* = (T - l)/(u - l)$', 'Matched Interval', 'Decoded Symbol'],
+            headers: ['Step', 'Current $[l, u)$', 'Scaled Tag $T^* = (T - l)/(u - l)$', 'Matched Interval', 'Decoded Symbol'],
             rows: [
-              ['1', '$[0.0, 1.0)$', '$0.63725$', '$[0.5, 0.8)$', '`B`'],
-              ['2', '$[0.5, 0.8)$', '$(0.63725 - 0.5)/0.3 = 0.4575$', '$[0.0, 0.5)$', '`A`'],
-              ['3', '$[0.5, 0.65)$', '$(0.63725 - 0.5)/0.15 = 0.915$', '$[0.8, 1.0)$', '`C`'],
-              ['4', '$[0.62, 0.65)$', '$(0.63725 - 0.62)/0.03 = 0.575$', '$[0.5, 0.8)$', '`B`'],
-              ['5', '$[0.635, 0.644)$', '$(0.63725 - 0.635)/0.009 = 0.25$', '$[0.0, 0.5)$', '`A`'],
+              ['1', '$[0.0,\\ 1.0)$', '$(0.63725 - 0)/1.0 = 0.63725$', '$[0.5,\\ 0.8)$', '`B`'],
+              ['2', '$[0.5,\\ 0.8)$', '$(0.63725 - 0.5)/0.3 = 0.4575$', '$[0.0,\\ 0.5)$', '`A`'],
+              ['3', '$[0.5,\\ 0.65)$', '$(0.63725 - 0.5)/0.15 = 0.915$', '$[0.8,\\ 1.0)$', '`C`'],
+              ['4', '$[0.62,\\ 0.65)$', '$(0.63725 - 0.62)/0.03 = 0.575$', '$[0.5,\\ 0.8)$', '`B`'],
+              ['5', '$[0.635,\\ 0.644)$', '$(0.63725 - 0.635)/0.009 = 0.25$', '$[0.0,\\ 0.5)$', '`A`'],
             ],
           },
           paragraphs: [
-            '**Conclusion:** The decoded sequence matches **`BACBA`** exactly.',
+            '**Final Answer:** Encoding `"BACBA"` produces interval $[0.635, 0.6395)$ and midpoint tag $T = 0.63725$, and decoding $T = 0.63725$ for $5$ steps recovers the exact string `BACBA`.',
           ],
         },
       ],
@@ -262,31 +296,31 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t2-3'],
     tags: ['calculation', 'algorithm'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Definition, Truncated Binary Rules & Full Calculation Table',
+      summaryBadge: '7 Marks — Definition, Formulas, Calculation Table for m=9 (n=8..13) & Decode Check',
       sections: [
         {
-          heading: '1. Definition & Theory',
+          heading: '1. Definition and Theory of Golomb Coding',
           paragraphs: [
-            '**Golomb Code** (Solomon Golomb, 1966) is a parameterized variable-length prefix-free code optimal for non-negative integers ($n \\ge 0$) following a geometric probability distribution. Given parameter $m > 0$, each integer $n$ is split into two components:',
+            'A **Golomb Code** (introduced by Solomon W. Golomb in 1966) is a parameterized variable-length prefix-free code specifically designed for non-negative integers ($n \\ge 0$) following a geometric distribution. Instead of storing a tree, it encodes each integer $n$ using a positive integer parameter $m$ by splitting $n$ into two parts:',
           ],
           bullets: [
-            '**Quotient:** $q = \\lfloor n / m \\rfloor$, coded in **unary** ($q$ `1`s followed by `0`, Sayood convention).',
-            '**Remainder:** $r = n \\bmod m$, coded in **truncated binary** using $c = \\lceil \\log_2 m \\rceil$ and threshold $t = 2^c - m$: if $r < t$, emit $(c-1)$-bit binary of $r$; if $r \\ge t$, emit $c$-bit binary of $(r + t)$.',
+            'Quotient ($q$): Computed as $q = \\lfloor n / m \\rfloor$ and encoded in unary ($q$ ones followed by a terminating `0`, following Sayood’s convention).',
+            'Remainder ($r$): Computed as $r = n \\bmod m$ and encoded in truncated binary using $c = \\lceil \\log_2 m \\rceil$ and cutoff $t = 2^c - m$: if $r < t$, emit the $(c - 1)$-bit binary representation of $r$; if $r \\ge t$, emit the $c$-bit binary representation of $(r + t)$.',
           ],
         },
         {
-          heading: '2. Parameters for $m = 9$',
-          bullets: [
-            '$c = \\lceil \\log_2 9 \\rceil = 4$, and threshold $t = 2^4 - 9 = 16 - 9 = 7$.',
-            'Remainders $r \\in \\{0,1,2,3,4,5,6\\}$ use **3-bit** binary `bin(r)`; remainders $r \\in \\{7, 8\\}$ use **4-bit** binary `bin(r + 7)`.',
+          heading: '2. Given Values and Parameter Substitution ($m = 9$)',
+          paragraphs: [
+            '**Given:** Parameter $m = 9$, integers $n \\in \\{8, 9, 10, 11, 12, 13\\}$.',
+            '**Parameter Calculation:** $c = \\lceil \\log_2 9 \\rceil = 4$, and $t = 2^c - m = 2^4 - 9 = 16 - 9 = 7$. Hence remainders $r \\in \\{0, 1, 2, 3, 4, 5, 6\\}$ ($r < 7$) are written in $3$-bit binary `bin(r)`, whereas remainders $r \\in \\{7, 8\\}$ ($r \\ge 7$) are written in $4$-bit binary `bin(r + 7)`.',
           ],
         },
         {
-          heading: '3. Golomb Codes for $n = 8, 9, 10, 11, 12, 13$ ($m = 9$)',
+          heading: '3. Step-by-Step Calculation Table ($m = 9$, $n = 8 \\dots 13$)',
           table: {
-            headers: ['$n$', '$q = \\lfloor n/9 \\rfloor$', 'Unary ($q$ `1`s + `0`)', '$r = n \\bmod 9$', 'Remainder Rule', 'Truncated Binary', 'Final Golomb Code'],
+            headers: ['$n$', '$q = \\lfloor n/9 \\rfloor$', 'Unary ($q$ `1`s + `0`)', '$r = n \\bmod 9$', 'Truncated Binary Rule', 'Remainder Bits', 'Golomb Code'],
             rows: [
-              ['8', '0', '`0`', '8', '$8 \\ge 7 \\implies \\text{4-bit bin}(8+7=15)$', '`1111`', '`01111`'],
+              ['8', '0', '`0`', '8', '$8 \\ge 7 \\implies \\text{4-bit bin}(8 + 7 = 15)$', '`1111`', '`01111`'],
               ['9', '1', '`10`', '0', '$0 < 7 \\implies \\text{3-bit bin}(0)$', '`000`', '`10000`'],
               ['10', '1', '`10`', '1', '$1 < 7 \\implies \\text{3-bit bin}(1)$', '`001`', '`10001`'],
               ['11', '1', '`10`', '2', '$2 < 7 \\implies \\text{3-bit bin}(2)$', '`010`', '`10010`'],
@@ -296,9 +330,10 @@ export const QUESTIONS_2023: PYQQuestion[] = [
           },
         },
         {
-          heading: '4. Conclusion',
+          heading: '4. Final Answer and Decoding Verification',
           paragraphs: [
-            'All generated codewords (`01111` through `10100`) satisfy the prefix-free property and decode unambiguously without delimiters.',
+            '**Final Answer:** The Golomb codes for $m = 9$ are: $n=8 \\to$ `01111`, $n=9 \\to$ `10000`, $n=10 \\to$ `10001`, $n=11 \\to$ `10010`, $n=12 \\to$ `10011`, and $n=13 \\to$ `10100`.',
+            '**Quick Decoding Check** (`10100`): Leading unary `10` gives $q = 1$. Reading the next $c - 1 = 3$ bits (`100`) yields $4 < 7$, so $r = 4$ directly. Therefore $n = qm + r = 1(9) + 4 = 13$, confirming prefix-free unique decodability.',
           ],
         },
       ],
@@ -317,17 +352,20 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t3-4'],
     tags: ['theory'],
     modelAnswer: {
-      summaryBadge: '3 Marks — 6 Clear Real-World Application Areas',
+      summaryBadge: '3 Marks — Six Key Application Domains of Dictionary Coding',
       sections: [
         {
           heading: 'Applications of Dictionary Coding',
+          paragraphs: [
+            'Dictionary compression techniques (LZ77, LZ78, LZW, and DEFLATE) are widely deployed across software and networking because they adapt automatically without requiring prior probability tables:',
+          ],
           bullets: [
-            '**General-Purpose File Archivers:** `ZIP`, `gzip`, `7-Zip` (DEFLATE/LZ77), and UNIX `compress` (LZW).',
-            '**Lossless Image Formats:** **GIF** and **TIFF** use LZW; **PNG** uses DEFLATE (LZ77 + Huffman).',
-            '**Document Formats:** **PDF** uses `FlateDecode` (LZ77) and `LZWDecode` streams for text and graphics.',
-            '**Web & Network Compression:** HTTP/HTTPS content compression (`gzip`, `Brotli`), SSH/TLS compressed streams.',
-            '**Modem & Hardware Data Links:** ITU-T **V.42bis** standard uses LZW in hardware dial-up/serial modems.',
-            '**Executable & Database Compression:** Software installers, firmware images, and columnar text storage.',
+            'General File Archivers: `ZIP`, `gzip`, and `7-Zip` (based on LZ77/DEFLATE/LZMA) as well as classic UNIX `compress` (LZW).',
+            'Lossless Raster Image Formats: GIF and TIFF use LZW dictionary coding, while PNG uses DEFLATE (LZ77 + Huffman).',
+            'Document Formats: PDF files compress internal text and vector streams using `FlateDecode` (LZ77) and `LZWDecode`.',
+            'Web and Network Transport: HTTP/HTTPS response compression (`gzip`, `Brotli`) and SSH/TLS compressed tunnels.',
+            'Modem and Hardware Communication Links: ITU-T V.42bis uses adaptive LZW inside hardware modems to increase effective line speed.',
+            'Software Distribution and Databases: Executable installers, firmware images, and backup archives where exact bit-level recovery is required.',
           ],
         },
       ],
@@ -345,28 +383,30 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t3-1'],
     tags: ['theory', 'example'],
     modelAnswer: {
-      summaryBadge: '4 Marks — Definition, Working Steps & Worked Example',
+      summaryBadge: '4 Marks — Definition, Algorithm Steps & Worked Example ("abracadabra")',
       sections: [
         {
-          heading: 'Definition & Working Principle',
+          heading: '1. Definition and Concept',
           paragraphs: [
-            '**Diagram (Digram) Coding** is a **static dictionary** compression technique in which the dictionary stores all single characters of the alphabet plus the most frequent two-character pairs (**digrams**), all indexed by fixed-length $k$-bit codes.',
-          ],
-          bullets: [
-            'Encoder reads two symbols $(x_i, x_{i+1})$ from the input.',
-            'If the pair `x_i x_{i+1}` exists in the static dictionary, it emits the pair’s $k$-bit index and advances by **2 characters**.',
-            'Otherwise, it emits the $k$-bit index for single character $x_i$ and advances by **1 character**.',
+            '**Diagram Coding** (spelled *Digram Coding* in Khalid Sayood’s textbook) is a static dictionary compression method in which a fixed dictionary stores all individual symbols of the source alphabet alongside the most frequent two-character pairs (**digrams**). All entries share a fixed codeword length $k = \\lceil \\log_2(\\text{dictionary size}) \\rceil$ bits.',
           ],
         },
         {
-          heading: 'Worked Example',
+          heading: '2. Encoding Procedure',
+          bullets: [
+            '1. Read the next two characters $(x_i, x_{i+1})$ from the input stream.',
+            '2. Search the static dictionary for the pair `x_i x_{i+1}`.',
+            '3. If the pair is found, output its $k$-bit dictionary index and advance the input pointer by $2$ characters; otherwise, output the $k$-bit index of the single character $x_i$ and advance by $1$ character.',
+          ],
+        },
+        {
+          heading: '3. Worked Example',
           paragraphs: [
-            'Suppose alphabet $= \\{a, b, c, d, r\\}$ and 3-bit static dictionary is: `000:a, 001:b, 010:c, 011:d, 100:r, 101:ab, 110:ac, 111:ad`.',
-            'Encode **`abracadabra`** (11 chars $\\times 3 = 33$ bits uncoded):',
+            'Suppose the alphabet is $\\{a, b, c, d, r\\}$ and the $3$-bit static dictionary ($8$ entries) is defined as: `000: a`, `001: b`, `010: c`, `011: d`, `100: r`, `101: ab`, `110: ac`, `111: ad`. Encoding `"abracadabra"` ($11$ characters, requiring $11 \\times 3 = 33$ bits uncoded):',
           ],
           bullets: [
-            '`ab` (match) $\\to$ `101`; `r` (miss `ra`) $\\to$ `100`; `ac` (match) $\\to$ `110`; `ad` (match) $\\to$ `111`; `ab` (match) $\\to$ `101`; `r` (miss `ra`) $\\to$ `100`; `a` $\\to$ `000`.',
-            'Output uses $7 \\times 3 = 21$ bits instead of $33$ bits ($36.4\\%$ space saving).',
+            'Parse `ab` (match) $\\to$ `101`; `ra` (miss) $\\to$ `r` (`100`); `ac` (match) $\\to$ `110`; `ad` (match) $\\to$ `111`; `ab` (match) $\\to$ `101`; `ra` (miss) $\\to$ `r` (`100`); final `a` $\\to$ `000`.',
+            'Final encoded bitstream (`7` codewords $\\times 3 = 21$ bits): `101 100 110 111 101 100 000`, saving $12$ bits ($36.4\\%$ reduction).',
           ],
         },
       ],
@@ -382,41 +422,52 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     questionText: 'Discuss LZ77 algorithm and justify – the size of window affects the performance of LZ77 algorithm. List out advantage and disadvantage of LZ77.',
     chapterId: 'ch-3',
     topicIds: ['t3-2'],
-    tags: ['algorithm', 'diagram', 'theory'],
+    tags: ['algorithm', 'diagram', 'theory', 'example'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Architecture, Algorithm, Window-Size Justification, Pros/Cons',
+      summaryBadge: '7 Marks — Architecture, Algorithm, Worked Trace, Window-Size Analysis & Pros/Cons',
       sections: [
         {
-          heading: '1. Introduction & Sliding Window Concept',
+          heading: '1. Introduction and Sliding Window Architecture',
           paragraphs: [
-            '**LZ77** (Lempel–Ziv 1977) is an adaptive dictionary algorithm that maintains a sliding window $W = S + L$ partitioned into a **Search Buffer** ($S$, previously seen symbols acting as the implicit dictionary) and a **Lookahead Buffer** ($L$, upcoming symbols to encode).',
+            '**LZ77** (Lempel and Ziv, 1977) is an adaptive dictionary algorithm based on a **Sliding Window** of fixed length $W = S + L$ divided into two contiguous buffers: the **Search Buffer** (size $S$), holding the most recently encoded characters that serve as an implicit dynamic dictionary, and the **Lookahead Buffer** (size $L$), holding upcoming characters yet to be encoded.',
           ],
         },
         {
-          heading: '2. LZ77 Algorithm Steps',
+          heading: '2. LZ77 Encoding and Decoding Algorithm',
           bullets: [
-            'Find the longest match in the Search Buffer starting at backward offset $o$ for the prefix of the Lookahead Buffer of length $l$ (matching may overlap from Search Buffer into Lookahead Buffer for periodic runs).',
-            'Emit the 3-tuple $\\langle o, l, c \\rangle$, where $c$ is the first unmatched symbol after the $l$ characters (if no match exists, emit $\\langle 0, 0, c \\rangle$).',
-            'Slide the entire window forward by $l + 1$ characters and repeat until the input terminates.',
-            '**Decoding:** If $o > 0$, copy $l$ characters starting at `cursor - o` one by one, then append $c$.',
+            '1. Scan backward inside the Search Buffer for the longest substring matching the prefix of the Lookahead Buffer. Matching may overlap into the Lookahead Buffer to capture periodic runs ($l > o$).',
+            '2. Record backward offset $o$ ($1 \\le o \\le S$, or $0$ if no match), match length $l$, and the next unmatched symbol $c$ immediately following the match.',
+            '3. Emit the fixed-format triple $\\langle o, l, c \\rangle$ (or $\\langle 0, 0, c \\rangle$ if no match was found).',
+            '4. Slide the window right by $l + 1$ positions and repeat until the stream ends.',
+            '5. Decoding: For each triple $\\langle o, l, c \\rangle$, if $o > 0$, copy $l$ characters one by one from position `cursor - o` in the output buffer, then append $c$.',
           ],
         },
         {
-          heading: '3. Justification: How Window Size Affects LZ77 Performance',
+          heading: '3. Quick Worked Example (`"abracadabra"`, $S=7, L=5$)',
+          paragraphs: [
+            'The first three characters `a, b, r` have no prior matches and emit $\\langle 0,0,\\text{a}\\rangle, \\langle 0,0,\\text{b}\\rangle, \\langle 0,0,\\text{r}\\rangle$. At `acada`, `a` matches at $o=3, l=1$ with next `c` $\\to \\langle 3,1,\\text{c}\\rangle$. At `adabr`, `a` matches at $o=2, l=1$ with next `d` $\\to \\langle 2,1,\\text{d}\\rangle$. Finally at `abra`, `abr` matches at $o=7, l=3$ with next `a` $\\to \\langle 7,3,\\text{a}\\rangle$.',
+          ],
+        },
+        {
+          heading: '4. Justification: How Window Size Affects LZ77 Performance',
+          paragraphs: [
+            'Every LZ77 triple requires $\\lceil \\log_2 S \\rceil$ bits for offset $o$, $\\lceil \\log_2 (S+L) \\rceil$ bits for length $l$, and $\\lceil \\log_2 |\\Sigma| \\rceil$ bits for literal $c$. Consequently, window size governs a critical balance between match quality, pointer bit cost, and encoding speed:',
+          ],
           bullets: [
-            '**Too Small Search Buffer ($S$):** Repeated phrases older than $S$ characters fall out of the window before they can be referenced, hurting compression ratio.',
-            '**Too Large Search Buffer ($S$):** Finds slightly more distant matches, **but** increases search time drastically and enlarges the offset bit-width ($\\lceil \\log_2 S \\rceil$ bits per token), which can actually *worsen* bit rate on short matches!',
-            '**Lookahead Buffer ($L$):** Increasing $L$ captures longer repeats, but increases length field width ($\\lceil \\log_2 L \\rceil$ bits). Hence a balanced window (e.g., $32\\text{ KB}$ in DEFLATE) is crucial.',
+            'Too Small Search Buffer ($S$): Recurring phrases spaced farther apart than $S$ characters are evicted from the buffer before they can be matched, lowering compression ratio.',
+            'Too Large Search Buffer ($S$): Captures slightly older matches, but dramatically slows down encoding (more history to search) and increases the offset field width $\\lceil \\log_2 S \\rceil$ on every single triple—which can actually worsen compression on short matches.',
+            'Lookahead Buffer Size ($L$): Larger $L$ accommodates longer repeated runs, but enlarges the length field width $\\lceil \\log_2 L \\rceil$. Practical implementations such as DEFLATE use $S = 32\\text{ KB}$ as a balanced sweet spot.',
           ],
         },
         {
-          heading: '4. Advantages & Disadvantages of LZ77',
+          heading: '5. Advantages and Disadvantages of LZ77',
           table: {
             headers: ['Advantages', 'Disadvantages'],
             rows: [
-              ['Extremely fast, lightweight decoding (simple memory copy)', 'Slow encoding due to longest-match searching across $S$'],
-              ['Fixed, bounded memory footprint (never overflows)', 'Cannot match patterns spaced farther apart than $S$'],
-              ['Zero explicit dictionary overhead in file header', 'Fixed $\\langle o,l,c\\rangle$ emits a literal $c$ even when unnecessary'],
+              ['Ultra-fast, lightweight decoding via linear array copying', 'Slower encoding due to longest-match search across $S$'],
+              ['Fixed, bounded memory usage ($W = S + L$); never overflows', 'Cannot reference phrases older than $S$ characters'],
+              ['Zero dictionary header overhead needed in compressed file', 'Strict $\\langle o, l, c \\rangle$ emits a literal $c$ even when unnecessary'],
+              ['Self-overlapping matches compress long runs automatically', 'Fixed-width triples perform poorly without entropy coding'],
             ],
           },
         },
@@ -436,17 +487,20 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t3-4'],
     tags: ['theory'],
     modelAnswer: {
-      summaryBadge: '3 Marks — 6 Core Domain Applications of Image Compression',
+      summaryBadge: '3 Marks — Six Major Applications of Image Compression',
       sections: [
         {
           heading: 'Applications of Image Compression',
+          paragraphs: [
+            'Because raw digital images consume substantial memory and transmission bandwidth, image compression is essential across consumer, industrial, and scientific systems:',
+          ],
           bullets: [
-            '**Web Publishing & Social Media:** JPEG, PNG, GIF, and WebP accelerate page loading and cut CDN bandwidth.',
-            '**Medical Imaging (PACS / DICOM):** Lossless compression (JPEG-LS, CALIC, JPEG2000 lossless) archives X-ray, MRI, and CT scans safely.',
-            '**Satellite & Space Telemetry:** Remote-sensing spacecraft use Rice/JPEG-LS to transmit high-resolution terrain imagery over limited RF links.',
-            '**Digital Photography & Smartphones:** JPEG and HEIF allow thousands of photos to fit on camera flash storage.',
-            '**Document Scanning & Facsimile:** CCITT Group 3/4 and JBIG compress scanned invoices, checks, and faxes.',
-            '**CCTV & Video Surveillance:** Intra-frame image compression enables multi-week storage on NVR drives.',
+            'Web Graphics and Social Media: Formats like JPEG, PNG, GIF, and WebP drastically reduce webpage load times and server bandwidth.',
+            'Medical Imaging (DICOM / PACS): Hospitals use lossless image compression (JPEG-LS, CALIC, lossless JPEG 2000) to store X-ray, CT, and MRI scans without diagnostic artifacts.',
+            'Satellite and Space Remote Sensing: Spacecraft and Earth-observation satellites compress multispectral terrain photos (using CCSDS Rice or JPEG-LS) to maximize limited radio downlink capacity.',
+            'Digital Photography and Mobile Devices: JPEG and HEIF allow smartphones and digital cameras to store thousands of high-resolution photos on flash memory.',
+            'Document Archiving and Facsimile: Scanners and CCITT Group 3/4 fax systems use RLE/JBIG compression for invoices, banking checks, and legal records.',
+            'Video Surveillance and Security: CCTV systems rely on intra-frame image compression to archive weeks of multi-camera footage efficiently.',
           ],
         },
       ],
@@ -464,23 +518,25 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t3-1'],
     tags: ['comparison', 'theory'],
     modelAnswer: {
-      summaryBadge: '4 Marks — Formal Definition + Static vs. Dynamic Table',
+      summaryBadge: '4 Marks — Formal Definition + Static vs. Dynamic Comparison Table',
       sections: [
         {
-          heading: 'Definition of Dictionary',
+          heading: '1. Definition of Dictionary',
           paragraphs: [
-            'In dictionary-based compression, a **Dictionary** is a structured table or list of frequently occurring character strings (phrases) paired with compact numerical indices/codewords. During encoding, whenever a stored phrase appears in the input, it is replaced by its shorter index.',
+            'In dictionary-based data compression, a **Dictionary** is a structured table or collection of frequently occurring character strings (phrases) paired with compact numerical indices or codewords. Whenever a stored phrase appears in the input stream, the encoder replaces the entire substring with its shorter dictionary index, achieving compression without encoding each symbol separately.',
           ],
         },
         {
-          heading: 'Static vs. Dynamic Dictionary',
+          heading: '2. Difference Between Static and Dynamic Dictionary',
           table: {
             headers: ['Property', 'Static Dictionary', 'Dynamic (Adaptive) Dictionary'],
             rows: [
-              ['Construction', 'Pre-built offline prior to encoding', 'Built dynamically from seen input on the fly'],
-              ['Adaptability', 'Fixed; fails on unfamiliar patterns/languages', 'Automatically adapts to any file type'],
-              ['Transmission Overhead', 'May require sending dictionary with file', 'No dictionary sent (decoder builds identical table)'],
-              ['Best Use Case', 'Known domain text (e.g., Digram coding)', 'General files (LZ77, LZ78, LZW)'],
+              ['Creation Time', 'Built offline before compression begins', 'Built and updated dynamically during encoding/decoding'],
+              ['Adaptability', 'Fixed; cannot learn new patterns in unfamiliar files', 'Adapts automatically to local patterns in any file'],
+              ['Header Overhead', 'Zero if hardcoded; high overhead if transmitted per file', 'Zero transmission overhead (decoder builds identical table)'],
+              ['Memory Growth', 'Fixed, constant table size', 'Grows dynamically; requires sliding window or reset policy'],
+              ['Lookup Speed', 'Very fast read-only lookup', 'Slightly higher runtime cost for updating entries'],
+              ['Examples', 'Diagram (Digram) coding, domain phrase tables', 'LZ77, LZ78, LZW, DEFLATE'],
             ],
           },
         },
@@ -500,51 +556,66 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t3-3'],
     tags: ['algorithm', 'calculation', 'example'],
     modelAnswer: {
-      summaryBadge: '7 Marks — LZ78 Encode/Decode Procedure + Complete 21-Step LZW Trace',
+      summaryBadge: '7 Marks — LZ78 Encode/Decode Procedures + Complete 21-Step LZW Trace',
       sections: [
         {
-          heading: '1. LZ78 Encoding & Decoding Technique',
+          heading: '1. LZ78 Encoding Technique',
+          paragraphs: [
+            'LZ78 removes LZ77’s finite window limit by maintaining an explicit growing phrase dictionary initialized with entry `0 = ""` (empty string) and `next = 1`. Encoding proceeds as follows:',
+          ],
           bullets: [
-            '**LZ78 Encoding:** Starts with an empty dictionary (`0 = ""`). Reads the longest prefix $w$ already in the dictionary plus the next mismatch character $c$, emits pair `(index(w), c)`, and inserts `w + c` as the next dictionary index.',
-            '**LZ78 Decoding:** Reads each `(idx, c)`, looks up `Dict[idx]`, outputs `phrase = Dict[idx] + c`, and inserts `phrase` into the decoder’s dictionary at the next index.',
+            '1. Starting at the current input position, scan forward to locate the longest prefix `w` already stored in the dictionary.',
+            '2. Read the next unmatched symbol `c` immediately following `w`, emit the pair `(index(w), c)`, and insert the extended phrase `w + c` into the dictionary at `next++`.',
+            '3. Advance past `w + c` and repeat until the input terminates.',
           ],
         },
         {
-          heading: '2. LZW Encoding of `wabba␢wabba␢wabba␢wabba␢woo␢woo␢woo`',
+          heading: '2. LZ78 Decoding Technique',
           paragraphs: [
-            'Following Khalid Sayood’s standard initial dictionary for this alphabet (`␢` = blank space): **`1: ␢`, `2: a`, `3: b`, `4: o`, `5: w`**.',
+            'Because the decoder starts with the exact same empty dictionary (`0 = ""`, `next = 1`) and sees every `(idx, c)` pair in order, decoding is direct and has no edge cases:',
+          ],
+          bullets: [
+            '1. Read the next transmitted pair `(idx, c)`.',
+            '2. Look up `Dict[idx]`, concatenate `c` to form `phrase = Dict[idx] + c`, and output `phrase`.',
+            '3. Insert `phrase` into the decoder’s dictionary at `next++` and continue until all pairs are decoded.',
+          ],
+        },
+        {
+          heading: '3. LZW Encoding of `wabba␢wabba␢wabba␢wabba␢woo␢woo␢woo`',
+          paragraphs: [
+            'In LZW, the dictionary is preloaded with all individual alphabet symbols so only integer codes are emitted. Following Khalid Sayood’s initial dictionary (`␢` = blank space): `1: ␢`, `2: a`, `3: b`, `4: o`, `5: w`. At each step, when `w + c` is unseen, emit `Dict[w]`, insert `w + c` at `next++`, and reset `w = c`:',
           ],
           table: {
-            headers: ['Step', 'Current `w`', 'Next `c`', 'Emit Code', 'New Dict Entry'],
+            headers: ['Step', 'Current `w`', 'Next `c`', 'Emitted Code', 'New Dict Entry'],
             rows: [
-              ['1', '`w`', '`a`', '**5** (`w`)', '`6: wa`'],
-              ['2', '`a`', '`b`', '**2** (`a`)', '`7: ab`'],
-              ['3', '`b`', '`b`', '**3** (`b`)', '`8: bb`'],
-              ['4', '`b`', '`a`', '**3** (`b`)', '`9: ba`'],
-              ['5', '`a`', '`␢`', '**2** (`a`)', '`10: a␢`'],
-              ['6', '`␢`', '`w`', '**1** (`␢`)', '`11: ␢w`'],
-              ['7', '`wa`', '`b`', '**6** (`wa`)', '`12: wab`'],
-              ['8', '`bb`', '`a`', '**8** (`bb`)', '`13: bba`'],
-              ['9', '`a␢`', '`w`', '**10** (`a␢`)', '`14: a␢w`'],
-              ['10', '`wab`', '`b`', '**12** (`wab`)', '`15: wabb`'],
-              ['11', '`ba`', '`␢`', '**9** (`ba`)', '`16: ba␢`'],
-              ['12', '`␢w`', '`a`', '**11** (`␢w`)', '`17: ␢wa`'],
-              ['13', '`ab`', '`b`', '**7** (`ab`)', '`18: abb`'],
-              ['14', '`ba␢`', '`w`', '**16** (`ba␢`)', '`19: ba␢w`'],
-              ['15', '`w`', '`o`', '**5** (`w`)', '`20: wo`'],
-              ['16', '`o`', '`o`', '**4** (`o`)', '`21: oo`'],
-              ['17', '`o`', '`␢`', '**4** (`o`)', '`22: o␢`'],
-              ['18', '`␢w`', '`o`', '**11** (`␢w`)', '`23: ␢wo`'],
-              ['19', '`oo`', '`␢`', '**21** (`oo`)', '`24: oo␢`'],
-              ['20', '`␢wo`', '`o`', '**23** (`␢wo`)', '`25: ␢woo`'],
-              ['21', '`o`', 'EOF', '**4** (`o`)', '—'],
+              ['1', '`w`', '`a`', '5 (`w`)', '`6: wa`'],
+              ['2', '`a`', '`b`', '2 (`a`)', '`7: ab`'],
+              ['3', '`b`', '`b`', '3 (`b`)', '`8: bb`'],
+              ['4', '`b`', '`a`', '3 (`b`)', '`9: ba`'],
+              ['5', '`a`', '`␢`', '2 (`a`)', '`10: a␢`'],
+              ['6', '`␢`', '`w`', '1 (`␢`)', '`11: ␢w`'],
+              ['7', '`wa`', '`b`', '6 (`wa`)', '`12: wab`'],
+              ['8', '`bb`', '`a`', '8 (`bb`)', '`13: bba`'],
+              ['9', '`a␢`', '`w`', '10 (`a␢`)', '`14: a␢w`'],
+              ['10', '`wab`', '`b`', '12 (`wab`)', '`15: wabb`'],
+              ['11', '`ba`', '`␢`', '9 (`ba`)', '`16: ba␢`'],
+              ['12', '`␢w`', '`a`', '11 (`␢w`)', '`17: ␢wa`'],
+              ['13', '`ab`', '`b`', '7 (`ab`)', '`18: abb`'],
+              ['14', '`ba␢`', '`w`', '16 (`ba␢`)', '`19: ba␢w`'],
+              ['15', '`w`', '`o`', '5 (`w`)', '`20: wo`'],
+              ['16', '`o`', '`o`', '4 (`o`)', '`21: oo`'],
+              ['17', '`o`', '`␢`', '4 (`o`)', '`22: o␢`'],
+              ['18', '`␢w`', '`o`', '11 (`␢w`)', '`23: ␢wo`'],
+              ['19', '`oo`', '`␢`', '21 (`oo`)', '`24: oo␢`'],
+              ['20', '`␢wo`', '`o`', '23 (`␢wo`)', '`25: ␢woo`'],
+              ['21', '`o`', 'EOF', '4 (`o`)', '—'],
             ],
           },
         },
         {
-          heading: '3. Final Encoded Output',
+          heading: '4. Final Encoded Output',
           paragraphs: [
-            '**Final Encoded LZW Sequence (21 codes):** `5, 2, 3, 3, 2, 1, 6, 8, 10, 12, 9, 11, 7, 16, 5, 4, 4, 11, 21, 23, 4` (compressing 35 input characters down to 21 indices!).',
+            '**Final Encoded Output** ($21$ codes for $35$ input characters): `5, 2, 3, 3, 2, 1, 6, 8, 10, 12, 9, 11, 7, 16, 5, 4, 4, 11, 21, 23, 4`.',
           ],
         },
       ],
@@ -563,17 +634,17 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t5-1'],
     tags: ['theory', 'diagram'],
     modelAnswer: {
-      summaryBadge: '3 Marks — Overview + Predictor Modes 1–7 + Limitations',
+      summaryBadge: '3 Marks — Predictive Principle, Causal Template, Modes 1–7 & Limitations',
       sections: [
         {
           heading: 'Old JPEG Lossless Standard',
           paragraphs: [
-            'The **Old JPEG Lossless Standard** (ISO 10918-1 lossless mode) compresses continuous-tone images without loss using **spatial predictive coding (DPCM)** rather than DCT.',
+            'The **Old JPEG Lossless Standard** (ISO/IEC 10918-1 lossless mode) achieves exact bit-for-bit image reconstruction by replacing DCT and quantization with **spatial Differential Pulse Code Modulation (DPCM)** followed by entropy coding.',
           ],
           bullets: [
-            '**Prediction:** Each pixel $X$ is predicted from already-decoded causal neighbors $A=W$ (left), $B=N$ (above), and $C=NW$ (diagonal) using one of **7 predictors** (e.g., Mode 1: $A$, Mode 2: $B$, Mode 4: $A+B-C$, Mode 7: $(A+B)/2$).',
-            '**Residual Entropy Coding:** The prediction error $e = X - \\hat{X}$ is grouped by magnitude category (`SSSS`) and encoded using Huffman or Arithmetic coding.',
-            '**Limitation:** Uses a single fixed global predictor without local edge adaptation, yielding modest ~2:1 compression.',
+            'Prediction Modes: Each target pixel $X$ is predicted from three previously decoded causal neighbors—$A = W$ (left), $B = N$ (above), and $C = NW$ (top-left)—using one of seven active predictors (e.g., Mode 1: $A$, Mode 2: $B$, Mode 4: $A + B - C$, Mode 7: $(A + B) / 2$; Mode 0 is differential/no prediction).',
+            'Residual Coding: The prediction residual $e = X - \\hat{X}$ is mapped to a magnitude bit-length category `SSSS`, Huffman-coded (or arithmetically coded), and followed by raw extra sign/value bits.',
+            'Limitation: Because a single fixed linear predictor is chosen for the entire image without local edge adaptation, compression is modest (~2:1), motivating CALIC and JPEG-LS.',
           ],
         },
       ],
@@ -591,18 +662,21 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t5-3'],
     tags: ['algorithm', 'diagram'],
     modelAnswer: {
-      summaryBadge: '4 Marks — LOCO-I Architecture, MED Predictor, Context & Golomb-Rice',
+      summaryBadge: '4 Marks — LOCO-I Architecture, MED Predictor, Contexts & Golomb–Rice Coding',
       sections: [
         {
-          heading: 'Working of JPEG-LS (LOCO-I Standard)',
+          heading: '1. Overview and Causal Neighborhood',
           paragraphs: [
-            '**JPEG-LS** achieves compression close to CALIC at very low computational complexity using four steps around neighbors $a(W), b(N), c(NW), d(NE)$:',
+            '**JPEG-LS** (ISO/IEC 14495-1), built on HP’s **LOCO-I** algorithm, delivers lossless compression ratios nearly matching CALIC at very low computational complexity. For each target pixel $x$, it inspects four already-decoded causal neighbors: $a = W$ (left), $b = N$ (above), $c = NW$ (top-left), and $d = NE$ (top-right).',
           ],
+        },
+        {
+          heading: '2. Four-Stage Working Procedure',
           bullets: [
-            '**1. Mode Selection (Regular vs. Run Mode):** Computes gradients $D_1 = d-b$, $D_2 = b-c$, $D_3 = c-a$. If $D_1 = D_2 = D_3 = 0$ (flat constant patch), JPEG-LS enters **Run Mode** to run-length encode identical pixels; otherwise it uses **Regular Mode**.',
-            '**2. Median Edge Detection (MED) Predictor:** Selects $\\hat{x} = \\min(a,b)$ if $c \\ge \\max(a,b)$, $\\max(a,b)$ if $c \\le \\min(a,b)$, else $a+b-c$.',
-            '**3. Context Modeling & Bias Correction:** Quantizes $(D_1,D_2,D_3)$ into 365 contexts to cancel systematic prediction bias and computes residual $\\varepsilon = x - \\hat{x}$.',
-            '**4. Golomb–Rice Coding:** Maps signed residual $\\varepsilon$ to non-negative integers and encodes them with adaptive **Golomb–Rice** codes.',
+            '1. Mode Selection (Run vs. Regular Mode): Computes local gradients $D_1 = d - b$, $D_2 = b - c$, and $D_3 = c - a$. If $D_1 = D_2 = D_3 = 0$ (flat constant patch), JPEG-LS enters Run Mode to run-length encode consecutive identical pixels; otherwise it runs Regular Mode.',
+            '2. Median Edge Detection (MED) Predictor: Computes $\\hat{x} = \\min(a,b)$ if $c \\ge \\max(a,b)$, $\\max(a,b)$ if $c \\le \\min(a,b)$, and $a + b - c$ otherwise (equivalent to $\\text{median}(a, b, a+b-c)$), tracking edges automatically.',
+            '3. Context Modeling & Bias Correction: Quantizes $(D_1, D_2, D_3)$ into $365$ symmetric contexts $Q$, adds adaptive context bias $C[Q]$ to refine $\\hat{x}$, and computes the prediction residual $\\varepsilon = x - \\hat{x}$.',
+            '4. Adaptive Golomb–Rice Coding: Maps signed $\\varepsilon$ to non-negative integers and encodes them using division-free Golomb–Rice codes whose parameter $k$ adapts per context.',
           ],
         },
       ],
@@ -621,36 +695,46 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t4-2'],
     tags: ['algorithm', 'example', 'diagram'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Intro, Forward & Inverse BWT Steps, Complete "BANANA" Example',
+      summaryBadge: '7 Marks — Theory, Forward & Inverse LF-Mapping Steps, Complete "BANANA" Trace',
       sections: [
         {
-          heading: '1. Introduction & Purpose',
+          heading: '1. Introduction and Purpose in Compression',
           paragraphs: [
-            'The **Burrows–Wheeler Transform (BWT)** is a reversible block-sorting preprocessing algorithm (used in `bzip2`) that permutes a string block so identical characters cluster into long contiguous runs, making subsequent Move-to-Front (MTF) and entropy coding highly effective.',
+            'The **Burrows–Wheeler Transform (BWT)** (Burrows & Wheeler, 1994) is a completely reversible block-sorting preprocessing transformation used in compressors such as `bzip2`. Although BWT does not compress data directly, it permutes a character block so identical characters gather into contiguous runs. Feeding BWT output into Move-to-Front (MTF) coding, Run-Length Encoding (RLE), and Huffman or Arithmetic coding achieves strong lossless compression.',
           ],
         },
         {
-          heading: '2. Forward & Inverse BWT Procedure',
+          heading: '2. Forward and Inverse BWT Procedures',
           bullets: [
-            '**Forward:** (1) Generate all $N$ cyclic rotations of input $S$; (2) Sort the $N$ rows lexicographically; (3) Output `(L, I)` where $L$ is the **last column** and $I$ is the row index of the original string $S$.',
-            '**Inverse (LF Mapping):** Sort $L$ to get the **first column** $F$. Because the $k$-th occurrence of any symbol in $L$ corresponds to the $k$-th occurrence of the same symbol in $F$, and `L[r]` precedes `F[r]`, tracing from row $I$ recovers $S$ uniquely.',
+            'Forward Step 1: Construct all $N$ cyclic left-rotations of the $N$-character input block $S$.',
+            'Forward Step 2: Sort the $N$ rotation rows lexicographically (alphabetically).',
+            'Forward Step 3: Output the pair $(L, I)$, where $L$ is the last column of the sorted matrix and $I$ is the row index of the original unrotated string $S$.',
+            'Inverse Step 1: Sort the characters of $L$ alphabetically to reconstruct the first column $F$.',
+            'Inverse Step 2 (LF Mapping): Pair the $k$-th occurrence of each character in $L$ with the $k$-th occurrence of that same character in $F$. Because `L[r]` immediately precedes `F[r]` in the original cyclic text, starting at row $r = I$ and stepping $N$ times reconstructs $S$ completely.',
           ],
         },
         {
-          heading: '3. Worked Example: `S = "BANANA"` ($N = 6$)',
+          heading: '3. Worked Example: Forward BWT on `S = "BANANA"` ($N = 6$, 0-based)',
           table: {
-            headers: ['Rotations of `BANANA`', 'Sorted Rows (Index)', 'First `F`', 'Last `L`'],
+            headers: ['Row Index', 'Cyclic Rotations', 'Lexicographically Sorted Rows', '`F` (First)', '`L` (Last)'],
             rows: [
-              ['`BANANA` (0)', '0: `ABANAN`', '`A`', '`N`'],
-              ['`ANANAB` (1)', '1: `ANABAN`', '`A`', '`N`'],
-              ['`NANABA` (2)', '2: `ANANAB`', '`A`', '`B`'],
-              ['`ANABAN` (3)', '**3: `BANANA`** ($I=3$)', '`B`', '`A`'],
-              ['`NABANA` (4)', '4: `NABANA`', '`N`', '`A`'],
-              ['`ABANAN` (5)', '5: `NANABA`', '`N`', '`A`'],
+              ['0', '`BANANA`', '`ABANAN`', '`A`', '`N`'],
+              ['1', '`ANANAB`', '`ANABAN`', '`A`', '`N`'],
+              ['2', '`NANABA`', '`ANANAB`', '`A`', '`B`'],
+              ['3', '`ANABAN`', '`BANANA` (Original $S \\implies I = 3$)', '`B`', '`A`'],
+              ['4', '`NABANA`', '`NABANA`', '`N`', '`A`'],
+              ['5', '`ABANAN`', '`NANABA`', '`N`', '`A`'],
             ],
           },
           paragraphs: [
-            '**Forward Output:** `L = "NNBAAA"`, Primary Index $I = 3$ (0-based). Notice `N`s and `A`s grouped together! Tracing LF links from row `3` recovers `B-A-N-A-N-A`.',
+            '**Forward BWT Output:** `L = "NNBAAA"`, Primary Index $I = 3$. Notice how identical characters (`NN` and `AAA`) are clustered consecutively!',
+          ],
+        },
+        {
+          heading: '4. Worked Inverse BWT Trace (Recovering `"BANANA"` from `("NNBAAA", I = 3)`)',
+          paragraphs: [
+            'Sort $L =$ `NNBAAA` alphabetically to recover $F =$ `AAABNN`. Match $k$-th occurrences (`L` $\\to$ `F`): `L[0]=N1` $\\to$ `F[4]=N1`, `L[1]=N2` $\\to$ `F[5]=N2`, `L[2]=B1` $\\to$ `F[3]=B1`, `L[3]=A1` $\\to$ `F[0]=A1`, `L[4]=A2` $\\to$ `F[1]=A2`, `L[5]=A3` $\\to$ `F[2]=A3`.',
+            'Tracing backward $6$ steps starting at row $I = 3$: `L[3] = A` (jump to row `0`) $\\to$ `L[0] = N` (jump to row `4`) $\\to$ `L[4] = A` (jump to row `1`) $\\to$ `L[1] = N` (jump to row `5`) $\\to$ `L[5] = A` (jump to row `2`) $\\to$ `L[2] = B`. Reading the collected sequence `[A, N, A, N, A, B]` in reverse yields `BANANA` exactly.',
           ],
         },
       ],
@@ -669,17 +753,17 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t4-1'],
     tags: ['algorithm', 'theory'],
     modelAnswer: {
-      summaryBadge: '3 Marks — Adaptive Context Modeling + Escape Fallback Mechanism',
+      summaryBadge: '3 Marks — Context Prediction Mechanism + Role of Escape Symbol',
       sections: [
         {
-          heading: 'PPM Algorithm & Role of Escape Symbol',
+          heading: 'PPM Algorithm and Escape Symbol',
           paragraphs: [
-            '**Prediction with Partial Match (PPM)** is an adaptive statistical text compressor that predicts the next symbol from the last $k$ seen characters (starting from max order $O_{\\max}$) and feeds those probabilities to an Arithmetic Coder.',
+            '**Prediction with Partial Match (PPM)** is an adaptive statistical text compression algorithm that estimates the probability of the next incoming symbol using the longest matching context of up to $O_{\\max}$ preceding symbols and passes those probabilities to an Arithmetic coder.',
           ],
           bullets: [
-            '**Escape Symbol (`Esc`):** When the incoming symbol $x$ has **never occurred** in the current order-$k$ context table, PPM emits a special **`Esc` symbol** and drops down to the shorter order-$(k-1)$ context.',
-            'This fallback repeats down to order $0$ and finally order $-1$ (uniform alphabet) if necessary, cleanly solving the zero-frequency problem.',
-            '**Exclusion Principle:** Any symbols already seen in skipped higher-order contexts are excluded at lower orders to boost $x$’s probability.',
+            'Escape Symbol (`Esc`): Every active context table reserves probability mass for an `Esc` pseudo-symbol representing unseen transitions. Whenever the target symbol $x$ has not yet appeared in the current order-$k$ context, PPM arithmetically encodes `Esc` and drops down to the shorter order-$(k-1)$ context.',
+            'Order $-1$ Guarantee: If $x$ is unseen down through order $0$, an escape reaches the static uniform order $-1$ alphabet table, ensuring every possible symbol can always be encoded.',
+            'Exclusion Principle: Symbols already present in the failed higher-order context are excluded from lower-order denominators after an escape, boosting the probability of $x$.',
           ],
         },
       ],
@@ -697,17 +781,20 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t4-3'],
     tags: ['algorithm', 'example'],
     modelAnswer: {
-      summaryBadge: '4 Marks — Definition, Encode/Decode Steps, Example & BWT Synergy',
+      summaryBadge: '4 Marks — Definition, Encode/Decode Steps, Worked Example & Pipeline Role',
       sections: [
         {
-          heading: 'Move-to-Front (MTF) Coding',
+          heading: '1. Definition and Purpose',
           paragraphs: [
-            '**MTF Coding** is a locally adaptive transform that maintains an ordered symbol list $L$, outputs each symbol’s **current list index**, and immediately moves that symbol to **index `0` (front)**.',
+            '**Move-to-Front (MTF) Coding** is an adaptive list-based transformation that maintains an ordered list $L$ of all alphabet symbols. For each incoming symbol, it outputs the symbol’s current 0-based position index in $L$ and immediately moves that symbol to index `0` (the front of the list). By converting consecutive symbol repeats into runs of `0`s and tiny integers, MTF makes locally bursty outputs—especially BWT blocks—highly compressible via RLE and Huffman or Arithmetic coding.',
           ],
+        },
+        {
+          heading: '2. Encoding & Decoding Steps and Example',
           bullets: [
-            '**Purpose:** Turns repeated local runs (such as BWT output `"NNBAAA"`) into runs of `0`s and tiny integers ideal for RLE and Huffman/Arithmetic coding.',
-            '**Example (`L = [A, B, N]`):** Encoding `"NNBAAA"` outputs: `N` $\\to$ **`2`** (`[N,A,B]`), `N` $\\to$ **`0`**, `B` $\\to$ **`2`** (`[B,N,A]`), `A` $\\to$ **`2`** (`[A,B,N]`), `A` $\\to$ **`0`**, `A` $\\to$ **`0`**. Output: `[2, 0, 2, 2, 0, 0]`.',
-            '**Decoding:** Decoder maintains the exact same list, outputs `L[idx]`, and moves it to front `0` to recover the original block losslessly.',
+            'Encoding: Initialize ordered list $L$. For each input symbol $x$, emit its index $i$ in $L$, remove $x$, and insert it at index `0`.',
+            'Decoding: Initialize the identical list $L$. For each received index $i$, output `x = L[i]` and move $x$ to index `0`.',
+            'Worked Example (`L = [A, B, N]`, input `"NNBAAA"`): `N` $\\to$ `2` (`[N,A,B]`), `N` $\\to$ `0` (`[N,A,B]`), `B` $\\to$ `2` (`[B,N,A]`), `A` $\\to$ `2` (`[A,B,N]`), `A` $\\to$ `0`, `A` $\\to$ `0`. Output = `[2, 0, 2, 2, 0, 0]`.',
           ],
         },
       ],
@@ -726,33 +813,44 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t5-2'],
     tags: ['algorithm', 'diagram', 'example'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Modes, 7-Neighbor GAP Formulas, Context Feedback & Worked Example',
+      summaryBadge: '7 Marks — Modes, 7-Neighbor GAP Rules, Context Feedback & Worked Example',
       sections: [
         {
-          heading: '1. Introduction & Operating Modes',
+          heading: '1. Introduction and Operating Modes',
           paragraphs: [
-            '**CALIC (Context-Based Adaptive Lossless Image Coding)** adapts both prediction and context probability estimation to local image structure using two modes: **Binary Mode** (when $\\le 2$ distinct gray values exist locally) and **Continuous-Tone Mode** (4 stages: GAP prediction, context error feedback, error-energy quantization, and arithmetic coding).',
+            '**CALIC (Context-Based Adaptive Lossless Image Coding)** (Wu & Memon, 1997) is an adaptive lossless image codec that tunes both its spatial predictor and its error probability model to local edges and textures. It operates in two modes:',
+          ],
+          bullets: [
+            'Binary Mode: Used automatically when the local causal neighborhood contains at most $2$ distinct gray intensities (typical in text, charts, or flat graphics). Pixels are coded directly conditioned on surrounding patterns.',
+            'Continuous-Tone Mode: Used when $> 2$ distinct levels appear locally, executing four stages: GAP Prediction, Context Bias Cancellation, Residual Sign Flipping, and Adaptive Arithmetic Coding.',
           ],
         },
         {
-          heading: '2. Gradient-Adjusted Predictor (GAP) & 7 Neighbors',
+          heading: '2. Stage 1 — Gradient-Adjusted Predictor (GAP) & 7-Neighbor Stencil',
           paragraphs: [
-            'Uses 7 causal neighbors around $X$: `W, WW, N, NN, NW, NE, NNE` to compute horizontal and vertical gradients:',
+            'To predict target pixel $X$, GAP examines seven already-decoded causal neighbors (`W, WW, N, NN, NW, NE, NNE` — arranged as shown in the interactive stencil below) and computes horizontal and vertical intensity variations:',
           ],
           latexLines: [
             'd_h = |W - WW| + |N - NW| + |NE - N|, \\qquad d_v = |W - NW| + |N - NN| + |NE - NNE|',
           ],
           bullets: [
-            'If $d_v - d_h > 80$ (sharp horizontal edge): $\\hat{I} = W$.',
-            'If $d_v - d_h < -80$ (sharp vertical edge): $\\hat{I} = N$.',
-            'Otherwise start at $\\hat{x} = (W+N)/2 + (NE-NW)/4$ and blend smoothly with $W$ or $N$ at thresholds $\\pm 32$ and $\\pm 8$.',
-            '**Context Feedback:** Adds average context error bias $\\bar{e}(C)$ to form refined prediction $\\tilde{I} = \\hat{I} + \\bar{e}(C)$, then arithmetically encodes residual $e = I - \\tilde{I}$.',
+            'Sharp Edge Branches: If $d_v - d_h > 80$ (sharp horizontal edge), predict $\\hat{I}_{\\text{GAP}} = W$; if $d_v - d_h < -80$ (sharp vertical edge), predict $\\hat{I}_{\\text{GAP}} = N$.',
+            'Baseline Smooth Estimate: Otherwise compute $\\hat{x} = (W + N)/2 + (NE - NW)/4$, and blend smoothly with $W$ or $N$ at moderate ($\\pm 32$: $(\\hat{x}+W)/2$ or $(\\hat{x}+N)/2$) and weak ($\\pm 8$: $(3\\hat{x}+W)/4$ or $(3\\hat{x}+N)/4$) thresholds; keep $\\hat{x}$ when $|d_v - d_h| \\le 8$.',
           ],
         },
         {
-          heading: '3. Worked Numerical Example',
+          heading: '3. Stages 2–4 — Context Feedback, Error Energy & Arithmetic Coding',
+          bullets: [
+            'Context Bias Refinement: Forms an 8-bit binary texture vector comparing local pixels against $\\hat{I}_{\\text{GAP}}$ paired with quantized error energy $\\Delta = d_h + d_v + 2|e_w|$ to select context $C$. Adding running context mean error $\\bar{e}(C)$ yields refined prediction $\\tilde{I} = \\hat{I}_{\\text{GAP}} + \\bar{e}(C)$.',
+            'Residual Coding: Computes $e = I - \\tilde{I}$, applies conditional sign flipping when expected bias is negative, and encodes $e$ using an Arithmetic coder conditioned on $8$ error-energy contexts.',
+          ],
+        },
+        {
+          heading: '4. Worked Numerical Example',
           paragraphs: [
-            'Given `W=120, WW=118, N=20, NN=22, NW=21, NE=20, NNE=21`: $d_h = |120-118|+|20-21|+|20-20| = 3$, $d_v = |120-21|+|20-22|+|20-21| = 102$. Since $d_v - d_h = 99 > 80$, GAP selects $\\hat{I} = W = 120$, cleanly tracking the horizontal boundary without blurring!',
+            '**Given:** Causal neighborhood `W = 120, WW = 118, N = 20, NN = 22, NW = 21, NE = 20, NNE = 21` (a bright row sitting directly below a dark upper region).',
+            '**Calculation:** $d_h = |120 - 118| + |20 - 21| + |20 - 20| = 2 + 1 + 0 = 3$; $d_v = |120 - 21| + |20 - 22| + |20 - 21| = 99 + 2 + 1 = 102$. Thus $d_v - d_h = 102 - 3 = 99$.',
+            '**Final Answer:** Since $99 > 80$, GAP detects a sharp horizontal edge and selects $\\hat{I}_{\\text{GAP}} = W = 120$, accurately tracking the horizontal boundary without blurring across the dark upper row.',
           ],
         },
       ],
@@ -771,20 +869,19 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t6-2'],
     tags: ['theory'],
     modelAnswer: {
-      summaryBadge: '3 Marks — Purpose of Quantization + Classification List',
+      summaryBadge: '3 Marks — Need for Quantization + Complete Classification',
       sections: [
         {
-          heading: 'Need for Quantization',
-          bullets: [
-            '**Infinite-to-Finite Mapping:** Analog signals have infinitely many real-valued amplitudes; quantization rounds them into a finite discrete set representable in $R$ bits.',
-            '**High Lossy Compression:** Removing imperceptible amplitude precision dramatically lowers bit rate for images (JPEG DCT), audio (MP3), and video.',
+          heading: '1. Need for Quantization',
+          paragraphs: [
+            'Continuous analog signals (such as audio voltages, speech, and camera sensor intensities) can take infinitely many real values, whereas digital computers store only finite binary numbers. **Quantization** solves this by mapping continuous amplitudes onto a finite discrete set of reconstruction levels representable in $R$ bits per sample. At the same time, it serves as the primary lossy compression mechanism—achieving large bit-rate savings by discarding fine amplitude variations imperceptible to human eyes or ears.',
           ],
         },
         {
-          heading: 'Types of Quantization',
+          heading: '2. Types of Quantization',
           bullets: [
-            '**Scalar Quantization:** (1) Uniform (Midtread & Midrise), (2) Non-Uniform (pdf-optimized Lloyd–Max & Companded $\\mu$-law/A-law), (3) Adaptive (Forward & Backward), (4) Entropy-Coded Quantization.',
-            '**Vector Quantization (VQ):** Jointly quantizes $k$-dimensional blocks/vectors using a trained codebook (e.g., LBG).',
+            'Scalar Quantization (quantizes one sample at a time): (a) Uniform Quantization (Midtread & Midrise), (b) Non-Uniform Quantization (pdf-optimized Lloyd–Max & Companded $\\mu$-law/A-law), (c) Adaptive Quantization (Forward & Backward Adaptive), and (d) Entropy-Coded Quantization.',
+            'Vector Quantization (VQ): Jointly maps $k$-dimensional blocks/vectors of samples to nearest codevectors in a trained codebook (including Tree-Structured and Structured VQ).',
           ],
         },
       ],
@@ -802,24 +899,28 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t6-3'],
     tags: ['comparison', 'diagram'],
     modelAnswer: {
-      summaryBadge: '4 Marks — Working Principles + Side-by-Side Comparison',
+      summaryBadge: '4 Marks — Working Principles, Block Diagrams & Comparison Table',
       sections: [
         {
-          heading: 'Adaptive Quantization Modes',
+          heading: '1. Forward vs. Backward Adaptive Quantization',
+          paragraphs: [
+            'Because real speech and audio waveforms vary widely in amplitude over time, **Adaptive Quantization** dynamically scales step size $\\Delta_n$ to prevent overload clipping during loud bursts and granular noise during quiet passages. As illustrated in the block diagrams below, adaptation operates in two ways:',
+          ],
           bullets: [
-            '**Forward Adaptive Quantization (AQ-F):** Encoder buffers a block of future input samples, estimates signal variance $\\sigma^2$ to set optimal step size $\\Delta$, quantizes the block, and sends $\\Delta$ as **side information** to the decoder.',
-            '**Backward Adaptive Quantization (AQ-B):** Both encoder and decoder update $\\Delta_n$ dynamically from **previously quantized output indices** (e.g., Jayant rule $\\Delta_n = M(|l_{n-1}|)\\Delta_{n-1}$), needing **zero side information**.',
+            'Forward Adaptive Quantization (AQ-F): The encoder buffers a block of upcoming unquantized input samples, estimates the block’s variance to select an optimal step size $\\Delta$, quantizes the block, and transmits $\\Delta$ explicitly as side information to the decoder.',
+            'Backward Adaptive Quantization (AQ-B): Both encoder and decoder independently update $\\Delta_n$ strictly from previously quantized codeword indices (for instance via the Jayant rule $\\Delta_n = M(|l_{n-1}|) \\cdot \\Delta_{n-1}$), requiring zero side information and zero buffering delay.',
           ],
         },
         {
-          heading: 'Key Differences',
+          heading: '2. Comparison Table',
           table: {
-            headers: ['Property', 'Forward Adaptive (AQ-F)', 'Backward Adaptive (AQ-B)'],
+            headers: ['Parameter', 'Forward Adaptive (AQ-F)', 'Backward Adaptive (AQ-B)'],
             rows: [
-              ['Side Information', 'Required (transmits $\\Delta$ per block)', 'None needed'],
-              ['Latency / Delay', 'Buffering delay of 1 block', 'Zero delay (real-time sample-by-sample)'],
-              ['Error Sensitivity', 'Resilient to isolated bit errors', 'Sensitive (bit errors desynchronize $\\Delta_n$)'],
-              ['Accuracy', 'Optimal variance estimate for block', 'Slight lag on sudden signal jumps'],
+              ['Adaptation Source', 'Unquantized future input block', 'Past quantized output indices'],
+              ['Side Information', 'Required (transmits $\\Delta$ per block)', 'None required'],
+              ['Delay / Latency', 'Block buffering delay', 'Zero delay (real-time sample-by-sample)'],
+              ['Channel Error Impact', 'Isolated within each block', 'Sensitive (bit errors desynchronize $\\Delta_n$)'],
+              ['Accuracy', 'Optimal variance fit per block', 'Slight lag during abrupt jumps'],
             ],
           },
         },
@@ -839,28 +940,29 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t6-5'],
     tags: ['algorithm', 'diagram', 'example'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Definition, Codebook/Voronoi Theory, Full Procedure & Rate Example',
+      summaryBadge: '7 Marks — Definition, Voronoi Theory, Step-by-Step Procedure & Rate Example',
       sections: [
         {
-          heading: '1. Definition & Working Principle',
+          heading: '1. Introduction and Definition',
           paragraphs: [
-            '**Vector Quantization (VQ)** is a lossy compression technique that groups $k$ consecutive source samples into a $k$-dimensional vector $\\mathbf{X} \\in \\mathbb{R}^k$ and maps $\\mathbf{X}$ to the nearest representative **codevector** $\\mathbf{Y}_i$ inside a shared **codebook** $\\mathcal{C} = \\{\\mathbf{Y}_1, \\dots, \\mathbf{Y}_N\\}$, transmitting only the $\\lceil \\log_2 N \\rceil$-bit index $i$.',
+            '**Vector Quantization (VQ)** is a lossy compression technique that groups $k$ consecutive source samples (or image pixels) into a $k$-dimensional vector $\\mathbf{X} \\in \\mathbb{R}^k$ and maps $\\mathbf{X}$ to the closest matching representative **codevector** $\\mathbf{Y}_i$ inside a finite shared **codebook** $\\mathcal{C} = \\{\\mathbf{Y}_1, \\dots, \\mathbf{Y}_N\\}$. Instead of sending $k$ individual sample values, the encoder transmits only the compact $\\lceil \\log_2 N \\rceil$-bit codebook index $i$.',
+            'Each codevector $\\mathbf{Y}_i$ partitions vector space into a convex **Voronoi region** $V_i$ containing all input vectors closer to $\\mathbf{Y}_i$ than to any other entry, exploiting sample correlation and achieving lower distortion than scalar quantization.',
           ],
         },
         {
           heading: '2. Step-by-Step Procedure of Vector Quantization',
           bullets: [
-            '**Step 1 — Codebook Generation (Training):** Use training vectors and a clustering algorithm (like **LBG**) to design an optimal $N$-entry codebook $\\mathcal{C}$, stored identically at both encoder and decoder.',
-            '**Step 2 — Vector Formation:** Partition incoming signal/image samples into $k$-dimensional blocks (e.g., $4\\times 4$ pixel patches $\\implies k = 16$).',
-            '**Step 3 — Nearest-Neighbor Search (Encoder):** Compute Euclidean squared distortion $d(\\mathbf{X}, \\mathbf{Y}_i) = \\|\\mathbf{X} - \\mathbf{Y}_i\\|^2$ across all $\\mathbf{Y}_i \\in \\mathcal{C}$ and pick index $i^* = \\arg\\min_i d(\\mathbf{X}, \\mathbf{Y}_i)$.',
-            '**Step 4 — Transmission:** Transmit only the compact binary index $i^*$ ($\\log_2 N$ bits).',
-            '**Step 5 — Codebook Lookup (Decoder):** Look up $\\hat{\\mathbf{X}} = \\mathcal{C}[i^*]$ directly in $O(1)$ time to reconstruct the block.',
+            'Step 1 — Codebook Generation (Offline Training): Collect representative training vectors and apply a clustering algorithm such as Linde–Buzo–Gray (LBG) to construct an optimal $N$-entry codebook $\\mathcal{C}$. Store identical copies of $\\mathcal{C}$ at both encoder and decoder.',
+            'Step 2 — Blocking / Vector Formation: Group consecutive samples from the input signal or image (such as $4 \\times 4$ pixel patches) into $k$-dimensional input vectors $\\mathbf{X} = (x_1, x_2, \\dots, x_k)$.',
+            'Step 3 — Nearest-Neighbor Search (Encoder): Measure squared Euclidean distance $d(\\mathbf{X}, \\mathbf{Y}_i) = \\sum_{j=1}^k (x_j - y_{i,j})^2$ against codebook vectors and select the winning index $i^* = \\arg\\min_i d(\\mathbf{X}, \\mathbf{Y}_i)$.',
+            'Step 4 — Transmission / Storage: Output only the $\\lceil \\log_2 N \\rceil$-bit binary index $i^*$ over the channel.',
+            'Step 5 — Codebook Lookup (Decoder): Receive index $i^*$ and perform an $O(1)$ array lookup $\\hat{\\mathbf{X}} = \\mathcal{C}[i^*]$ to reconstruct the $k$-sample block.',
           ],
         },
         {
-          heading: '3. Example & Conclusion',
+          heading: '3. Worked Rate Example and Conclusion',
           paragraphs: [
-            'Grouping $4\\times 4$ pixels ($k=16$) with an $N=256$ entry codebook ($8$-bit index) achieves a bit rate of $R = 8/16 = 0.5\\text{ bpp}$ ($16:1$ compression from $8\\text{ bpp}$). VQ exploits sample correlation and achieves fractional bit rates with fast table-lookup decoding.',
+            'Suppose an $8$-bit grayscale image is divided into $4 \\times 4$ blocks ($k = 16$ pixels per vector) and encoded with an $N = 256$ entry codebook ($\\log_2 256 = 8$ bits per index). The resulting bit rate is $R = (\\log_2 N) / k = 8 / 16 = 0.5\\text{ bits/pixel}$—a $16:1$ compression ratio! Vector quantization naturally enables fractional bit rates and ultra-fast table-lookup decoding.',
           ],
         },
       ],
@@ -879,18 +981,21 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t6-2'],
     tags: ['comparison'],
     modelAnswer: {
-      summaryBadge: '3 Marks — 5-Row Technical Comparison Table',
+      summaryBadge: '3 Marks — Brief Definitions + 5-Point Technical Comparison Table',
       sections: [
         {
           heading: 'Uniform vs. Non-Uniform Quantization',
+          paragraphs: [
+            'Scalar quantizers differ in how quantization intervals are spaced across the input amplitude range:',
+          ],
           table: {
             headers: ['Parameter', 'Uniform Quantization', 'Non-Uniform Quantization'],
             rows: [
-              ['Step Size ($\\Delta$)', 'Equal width across all intervals', 'Variable: smaller near dense/low values, wider at peaks'],
-              ['Target Sources', 'Uniformly distributed inputs', 'Skewed sources (speech, Laplacian image residuals)'],
-              ['Small-Signal SNR', 'Poor SNR for quiet amplitudes', 'Uniformly good SNR across loud & quiet signals'],
-              ['Design Types', 'Midtread or Midrise quantizers', 'Lloyd–Max (pdf-optimized) & Companded ($\\mu$-law/A-law)'],
-              ['Complexity', 'Lowest (simple uniform rounding)', 'Higher (lookup thresholds or non-linear compander)'],
+              ['Step Size ($\\Delta$)', 'Equal width across all interior decision intervals', 'Variable: narrow in high-density regions, wide at peaks'],
+              ['Ideal Input PDF', 'Uniformly distributed signals', 'Peaked/skewed signals (speech, Laplacian image residuals)'],
+              ['Small-Signal SNR', 'Poor SNR when signal amplitudes are small', 'Maintains uniformly high SNR across quiet & loud levels'],
+              ['Common Designs', 'Midtread (includes `0`) and Midrise (no `0` level)', 'pdf-optimized (Lloyd–Max) and Companded ($\\mu$-law / A-law)'],
+              ['Hardware Complexity', 'Simplest (uniform division and rounding)', 'Higher (lookup table or nonlinear compressor/expander)'],
             ],
           },
         },
@@ -909,15 +1014,18 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t6-5'],
     tags: ['comparison', 'theory'],
     modelAnswer: {
-      summaryBadge: '4 Marks — Four Fundamental Advantages Explained Clearly',
+      summaryBadge: '4 Marks — Four Fundamental Advantages Explained in Complete Detail',
       sections: [
         {
           heading: 'Advantages of Vector Quantization (VQ) Over Scalar Quantization (SQ)',
+          paragraphs: [
+            'Rate-distortion theory proves that quantizing $k$-dimensional blocks of samples jointly always outperforms quantizing individual scalar samples separately. Vector quantization offers four major advantages:',
+          ],
           bullets: [
-            '**1. Exploits Correlation Across Samples:** Real signals (adjacent pixels, speech samples) are strongly correlated. VQ concentrates codevectors along high-density clusters rather than wasting levels on empty rectangular corners.',
-            '**2. Space-Filling Advantage (Better Cell Geometry):** Scalar quantizers can only form hyper-rectangles, whereas VQ creates optimal polygonal/spherical **Voronoi cells** yielding lower distortion even for independent data.',
-            '**3. Achieves Fractional Bit Rates Naturally:** Fixed-rate SQ needs $\\ge 1$ bit/sample, whereas VQ with $k$-D blocks and $N$ codevectors achieves $(\\log_2 N)/k < 1$ bit/sample easily.',
-            '**4. Ultra-Fast Decoder:** Decoding is a single $O(1)$ codebook array lookup—ideal for asymmetric broadcast and embedded playback.',
+            '1. Exploits Intra-Vector Correlation: Real multimedia samples (such as neighboring pixels or speech samples) are strongly correlated and cluster tightly in $k$-dimensional space. Scalar quantizers waste many grid cells in empty off-diagonal regions, whereas VQ places codevectors strictly where actual data clusters.',
+            '2. Space-Filling Advantage (Superior Cell Geometry): Even for completely independent samples, scalar quantization produces rigid hyper-rectangular cells, whereas VQ creates flexible polygonal Voronoi cells (closer to spheres), yielding lower Mean Squared Error for a given cell volume.',
+            '3. Fractional Bit Rates Naturally: Fixed-rate scalar quantization requires at least $1$ bit/sample ($M \\ge 2$). In VQ, using dimension $k$ and codebook size $N$ achieves bit rate $R = (\\log_2 N) / k$, allowing rates below $1$ bit/sample easily (e.g., $k=16, N=256 \\implies 0.5\\text{ bpp}$).',
+            '4. Ultra-Fast Table-Lookup Decoding: Decoding requires only a single $O(1)$ array lookup `Codebook[index]`, making VQ well suited for broadcast, embedded, and low-power receivers.',
           ],
         },
       ],
@@ -935,32 +1043,36 @@ export const QUESTIONS_2023: PYQQuestion[] = [
     topicIds: ['t6-6'],
     tags: ['algorithm', 'diagram', 'example'],
     modelAnswer: {
-      summaryBadge: '7 Marks — Principles, Splitting + Iterative Equations, Algorithm & Example',
+      summaryBadge: '7 Marks — Theory, Optimality Equations, Splitting Algorithm & Worked 2D Trace',
       sections: [
         {
-          heading: '1. Introduction & Optimality Conditions',
+          heading: '1. Introduction and Optimality Conditions',
           paragraphs: [
-            'The **Linde–Buzo–Gray (LBG) algorithm** (1980) is an iterative clustering method that designs an optimal Vector Quantization codebook from a training set without requiring an analytical PDF. It enforces two conditions:',
+            'The **Linde–Buzo–Gray (LBG) Algorithm** (1980), also called the Generalized Lloyd Algorithm, is an iterative clustering method used to design an optimal Vector Quantization codebook directly from a training dataset when the source’s analytical probability density is unknown. It enforces two necessary optimality conditions:',
           ],
           bullets: [
-            '**Nearest-Neighbor Condition:** Each training vector $\\mathbf{X}_m$ belongs to Voronoi cell $V_i$ of its closest codevector $\\mathbf{Y}_i$.',
-            '**Centroid Condition:** Each codevector $\\mathbf{Y}_i$ equals the mean (centroid) of all training vectors in $V_i$.',
+            'Nearest-Neighbor Condition: Given fixed codevectors, each training vector $\\mathbf{X}_m$ is assigned to the Voronoi cluster $V_i$ of its closest codevector minimizing $\\|\\mathbf{X}_m - \\mathbf{Y}_i\\|^2$.',
+            'Centroid Condition: Given fixed clusters, each optimal codevector equals the arithmetic mean (centroid) of all training vectors inside its cluster:',
+          ],
+          latexLines: [
+            '\\mathbf{Y}_i^{(t+1)} = \\frac{1}{|V_i^{(t)}|} \\sum_{\\mathbf{X} \\in V_i^{(t)}} \\mathbf{X}, \\qquad \\text{Stop when } \\frac{D^{(t-1)} - D^{(t)}}{D^{(t)}} < \\varepsilon',
           ],
         },
         {
-          heading: '2. LBG Algorithm with Codebook Splitting',
+          heading: '2. Step-by-Step LBG Algorithm with Codebook Splitting',
           bullets: [
-            '**Step 1:** Compute global centroid $\\mathbf{Y}_1$ of all training vectors ($N=1$).',
-            '**Step 2 (Splitting):** Replace each $\\mathbf{Y}_i$ with $\\mathbf{Y}_i(1+\\epsilon)$ and $\\mathbf{Y}_i(1-\\epsilon)$ to double codebook size ($1 \\to 2 \\to 4 \\dots$).',
-            '**Step 3 (Partition):** Assign every training vector $\\mathbf{X}_m$ to nearest $\\mathbf{Y}_i$ minimizing $\\|\\mathbf{X}_m - \\mathbf{Y}_i\\|^2$.',
-            '**Step 4 (Distortion Check):** Compute average distortion $D^{(t)}$. If $(D^{(t-1)} - D^{(t)})/D^{(t)} \\ge \\varepsilon$, update each $\\mathbf{Y}_i = \\frac{1}{|V_i|}\\sum_{\\mathbf{X}\\in V_i}\\mathbf{X}$ and repeat Step 3.',
-            '**Step 5:** Repeat splitting + refinement until desired codebook size $N$ is reached.',
+            '1. Initialize ($N_{\\text{cur}} = 1$): Compute the global centroid $\\mathbf{Y}_1 = \\frac{1}{M}\\sum_{m=1}^M \\mathbf{X}_m$ of the entire training set.',
+            '2. Split: Double the codebook size ($1 \\to 2 \\to 4 \\dots$) by replacing each vector $\\mathbf{Y}_i$ with two slightly perturbed vectors $\\mathbf{Y}_i(1 - \\epsilon)$ and $\\mathbf{Y}_i(1 + \\epsilon)$, avoiding empty dead clusters.',
+            '3. Voronoi Partition: Assign every training vector $\\mathbf{X}_m$ to its nearest codevector $\\mathbf{Y}_i^{(t)}$.',
+            '4. Evaluate Distortion & Update: Compute average distortion $D^{(t)}$. While $(D^{(t-1)} - D^{(t)})/D^{(t)} \\ge \\varepsilon$, update each $\\mathbf{Y}_i$ to its cluster centroid and repeat Step 3.',
+            '5. Repeat from Step 2 until target codebook size $N$ is reached.',
           ],
         },
         {
-          heading: '3. Worked Example',
+          heading: '3. Worked Numerical Example ($N = 2$)',
           paragraphs: [
-            'For 2D training points $\\{(1,1), (1,2), (5,4), (6,5)\\}$ ($N=2$): global centroid $\\mathbf{Y}_0 = (3.25, 3.0)$. Splitting with $\\epsilon=0.1$ yields $(2.925, 2.7)$ and $(3.575, 3.3)$. Nearest-neighbor assigns $\\{(1,1),(1,2)\\}$ and $\\{(5,4),(6,5)\\}$, whose centroids immediately converge to **$(1.0, 1.5)$** and **$(5.5, 4.5)$**.',
+            '**Given:** 2-D training points $\\{(1,1), (1,2), (5,4), (6,5)\\}$, perturbation $\\epsilon = 0.1$.',
+            '**Calculation:** (1) Global centroid $\\mathbf{Y}_0 = \\frac{1}{4}(1+1+5+6,\\ 1+2+4+5) = (3.25,\\ 3.0)$. (2) Split into $\\mathbf{Y}_1 = 0.9(3.25, 3.0) = (2.925, 2.7)$ and $\\mathbf{Y}_2 = 1.1(3.25, 3.0) = (3.575, 3.3)$. (3) Nearest-neighbor assigns $\\{(1,1), (1,2)\\}$ to $V_1$ and $\\{(5,4), (6,5)\\}$ to $V_2$ (initial per-component distortion $D^{(0)} = 2.7603$). (4) Centroid update yields $\\mathbf{Y}_1^{\\text{new}} = (1.0, 1.5)$ and $\\mathbf{Y}_2^{\\text{new}} = (5.5, 4.5)$, dropping distortion to $D^{(1)} = 0.1875$. Repeating Step 3 keeps assignments identical ($\\Delta D = 0$), so LBG converges cleanly.',
           ],
         },
       ],
