@@ -1,0 +1,6 @@
+@echo off
+cd /d "%~dp0"
+echo Starting GTU Data Compression (3171615) Study Website...
+echo Opening http://localhost:5173 in your browser...
+start "" http://localhost:5173
+npm run dev

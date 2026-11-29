@@ -1,0 +1,36 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+tsconfig.tsbuildinfo
+.vercel/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Logs & temporary artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tmp
+tmp/
+scratch/
+audit*/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor directories
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Original source PDFs (used offline to author curriculum; not needed by deployed app)
+*.pdf
