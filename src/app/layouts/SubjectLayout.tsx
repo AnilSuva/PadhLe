@@ -128,7 +128,17 @@ export const SubjectLayout: React.FC = () => {
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All GTU Subjects
         </Link>
-        <ThemeToggle darkMode={darkMode} onToggle={toggleDarkMode} />
+        <div className="flex items-center gap-2">
+          <a
+            href="https://www.anilsuva.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-all duration-200"
+          >
+            dev.
+          </a>
+          <ThemeToggle darkMode={darkMode} onToggle={toggleDarkMode} />
+        </div>
       </div>
     </header>
   );
@@ -136,7 +146,7 @@ export const SubjectLayout: React.FC = () => {
   // Unknown subject ID
   if (!subject) {
     return (
-      <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] overscroll-none">
         {renderSimpleHeader()}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6">
           <NotFoundState
@@ -153,7 +163,7 @@ export const SubjectLayout: React.FC = () => {
   // Upcoming / unavailable subject
   if (subject.status !== 'available' || !subject.loadContent) {
     return (
-      <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] overscroll-none">
         {renderSimpleHeader()}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6">
           <NotFoundState
@@ -190,7 +200,7 @@ export const SubjectLayout: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] overscroll-none">
       {/* Sticky Subject Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
         <div
@@ -263,6 +273,15 @@ export const SubjectLayout: React.FC = () => {
               </button>
             )}
 
+            <a
+              href="https://www.anilsuva.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-all duration-200"
+            >
+              dev.
+            </a>
+
             <ThemeToggle darkMode={darkMode} onToggle={toggleDarkMode} />
 
             <button
@@ -303,6 +322,16 @@ export const SubjectLayout: React.FC = () => {
                 {item.label}
               </NavLink>
             ))}
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+              <a
+                href="https://www.anilsuva.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-blue-600 dark:text-blue-400"
+              >
+                connect dev. ↗
+              </a>
+            </div>
           </div>
         )}
       </header>
@@ -343,6 +372,15 @@ export const SubjectLayout: React.FC = () => {
         GTU BE Semester {subject.semester} • Subject: {subject.name} ({subject.code}) • Compiled strictly from official syllabus &amp;{' '}
         {subject.examYears.join(', ')} PYQs ({bundle?.questions.length ?? subject.stats.questions}{' '}
         questions mapped).
+        <span className="mx-2">•</span>
+        <a
+          href="https://www.anilsuva.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+        >
+          connect dev.
+        </a>
       </footer>
     </div>
   );

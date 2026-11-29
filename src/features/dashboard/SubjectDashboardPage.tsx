@@ -86,7 +86,7 @@ export const SubjectDashboardPage: React.FC = () => {
       </div>
 
       {/* Key Stats Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>Syllabus Chapters Covered</span>
