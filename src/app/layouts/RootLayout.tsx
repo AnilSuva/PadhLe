@@ -33,6 +33,14 @@ export const RootLayout: React.FC = () => {
             <span className="hidden sm:inline rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
               Gujarat Technological University
             </span>
+            <a
+              href="https://www.anilsuva.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 transition-all duration-200"
+            >
+              dev.
+            </a>
             <ThemeToggle darkMode={darkMode} onToggle={toggleDarkMode} />
           </div>
         </div>
